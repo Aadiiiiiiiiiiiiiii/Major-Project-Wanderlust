@@ -15,10 +15,9 @@ module.exports.showListing = async (req, res) => {
     .populate({path: "reviews", populate: {path: "author",}})
     .populate("owner");
     if(!listing) {
-        req.flash("error", "Listing you requested for doesn't existed!");
-        res.redirect("/listings");
+        req.flash("error", "Listing you requested for doesn't exist!");
+        return res.redirect("/listings");
     }
-    console.log(listing);
     res.render("listings/show.ejs", { listing });
   };
 
@@ -38,8 +37,8 @@ module.exports.renderEditForm = async (req, res) => {
     let { id } = req.params;
     const listing = await Listing.findById(id);
     if(!listing) {
-        req.flash("error", "Listing you requested for doesn't existed!");
-        res.redirect("/listings");
+        req.flash("error", "Listing you requested for doesn't exist!");
+        return res.redirect("/listings");
     }
 
     let originalImageUrl = listing.image.url;
