@@ -189,7 +189,10 @@ app.use((err, req, res, next) => {
 
 const PORT = Number(process.env.PORT || 8080);
 if (require.main === module || process.env.START_SERVER === "1") {
-    app.listen(PORT, () => console.log(`server is running on port ${PORT}`));
+    app.listen(PORT, () => {
+        console.log(`server is running on port ${PORT}`);
+        console.log(`[mailer] transport: ${require("./utils/mailer.js").describeTransport()}`);
+    });
 }
 
 module.exports = app;

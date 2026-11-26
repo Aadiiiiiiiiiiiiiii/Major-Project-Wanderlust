@@ -77,6 +77,6 @@ and responses are gzip-compressed.
 3. Upgrade the Atlas tier if DB latency becomes the bottleneck.
 
 ## Remaining recommendations
-- Set `EMAIL_PASS` to a **Google App Password** (normal Gmail passwords are rejected by SMTP).
+- **Email on Render free plan:** Render blocks outbound SMTP (ports 25/465/587) on free instances, so Gmail SMTP cannot work there. Set `BREVO_API_KEY` and `EMAIL_FROM` (a Brevo-verified sender); the app then sends over HTTPS. Startup logs show the active transport (`[mailer] transport: ...`) and every send logs `Sent` or `FAILED` with the reason.
 - Rotate `SECRET` to a random value of 32+ characters (the current one is 16).
 - Rotate the Gmail account password, since it was shared in plain text.

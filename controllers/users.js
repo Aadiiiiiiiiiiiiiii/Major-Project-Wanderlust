@@ -45,7 +45,7 @@ function backWithError(req, res, path, message, form) {
 
 function notify(promise) {
     // Security notices are best-effort; a mail outage shouldn't fail the request.
-    promise.catch((err) => console.error("[mailer]", err.message));
+    promise.catch(() => { /* already logged by the mailer */ });
 }
 
 /* ---------------- Sign up / log in / log out ---------------- */

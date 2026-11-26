@@ -3,8 +3,50 @@ const nodemailer = require("nodemailer");
 const FROM_NAME = "Wanderlust";
 let transporter;
 
+// Two transports:
+//  - "brevo": Brevo's HTTPS API (port 443). Required on Render's free plan, which blocks
+//    outbound SMTP ports 25/465/587. Needs BREVO_API_KEY and a verified sender address.
+//  - "smtp":  classic SMTP (Gmail by default). Works locally and on paid hosting.
+function transportName() {
+    if (process.env.BREVO_API_KEY) return "brevo";
+    if (process.env.EMAIL_USER && process.env.EMAIL_PASS) return "smtp";
+    return null;
+}
+
 function isConfigured() {
-    return Boolean(process.env.EMAIL_USER && process.env.EMAIL_PASS);
+    return transportName() !== null;
+}
+
+function senderAddress() {
+    return process.env.EMAIL_FROM || process.env.EMAIL_USER;
+}
+
+async function sendViaBrevo({ to, subject, html, text }) {
+    const url = process.env.BREVO_API_URL || "https://api.brevo.com/v3/smtp/email";
+    const res = await fetch(url, {
+        method: "POST",
+        headers: {
+            "api-key": process.env.BREVO_API_KEY,
+            "content-type": "application/json",
+            accept: "application/json",
+        },
+        body: JSON.stringify({
+            sender: { name: FROM_NAME, email: senderAddress() },
+            to: [{ email: to }],
+            subject,
+            htmlContent: html,
+            textContent: text,
+        }),
+        signal: AbortSignal.timeout(15000),
+    });
+    const body = await res.text();
+    if (!res.ok) {
+        // Brevo returns JSON like {"code":"unauthorized","message":"..."}; never includes the key.
+        throw new Error(`Brevo API ${res.status}: ${body.slice(0, 300)}`);
+    }
+    let messageId = null;
+    try { messageId = JSON.parse(body).messageId; } catch (_) { /* ignore */ }
+    return { messageId };
 }
 
 function getTransporter() {
@@ -45,19 +87,40 @@ ${btn}
 </table></td></tr></table></body></html>`;
 }
 
+function maskEmail(addr) {
+    const [name, domain] = String(addr).split("@");
+    return name && domain ? `${name[0]}***@${domain}` : "***";
+}
+
 async function send({ to, subject, html, text }) {
-    if (!isConfigured()) {
-        // Development fallback: without SMTP credentials, print the email so flows stay testable.
-        console.log(`\n[mailer] EMAIL_USER/EMAIL_PASS not set. Email to ${to} not sent.\nSubject: ${subject}\n${text}\n`);
+    const transport = transportName();
+    if (!transport) {
+        if (process.env.NODE_ENV === "production") {
+            // Never print reset links into production logs.
+            console.error(`[mailer] No email transport configured (set BREVO_API_KEY or EMAIL_USER/EMAIL_PASS). "${subject}" to ${maskEmail(to)} was NOT sent.`);
+        } else {
+            // Development fallback: print the email so flows stay testable without credentials.
+            console.log(`\n[mailer] No email transport configured. Email to ${to} not sent.\nSubject: ${subject}\n${text}\n`);
+        }
         return { skipped: true };
     }
-    return getTransporter().sendMail({
-        from: `"${FROM_NAME}" <${process.env.EMAIL_USER}>`,
-        to,
-        subject,
-        html,
-        text,
-    });
+    try {
+        const result = transport === "brevo"
+            ? await sendViaBrevo({ to, subject, html, text })
+            : await getTransporter().sendMail({ from: `"${FROM_NAME}" <${senderAddress()}>`, to, subject, html, text });
+        console.log(`[mailer] Sent "${subject}" to ${maskEmail(to)} via ${transport}${result.messageId ? ` (id ${result.messageId})` : ""}`);
+        return result;
+    } catch (err) {
+        console.error(`[mailer] FAILED "${subject}" to ${maskEmail(to)} via ${transport}: ${err.message}`);
+        throw err;
+    }
+}
+
+function describeTransport() {
+    const t = transportName();
+    if (t === "brevo") return `Brevo HTTPS API, sender ${senderAddress() || "(EMAIL_FROM not set!)"}`;
+    if (t === "smtp") return `SMTP ${process.env.EMAIL_HOST || "smtp.gmail.com"}:${process.env.EMAIL_PORT || 465} as ${process.env.EMAIL_USER}`;
+    return "not configured (emails are not sent)";
 }
 
 function sendPasswordReset({ to, accounts, minutes }) {
@@ -89,4 +152,4 @@ function sendSecurityNotice({ to, username, change }) {
     return send({ to, subject: `Your Wanderlust ${change} was changed`, html, text });
 }
 
-module.exports = { isConfigured, sendPasswordReset, sendSecurityNotice };
+module.exports = { isConfigured, describeTransport, sendPasswordReset, sendSecurityNotice };
