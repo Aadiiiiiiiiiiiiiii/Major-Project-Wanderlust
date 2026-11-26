@@ -1,21 +1,12 @@
 const express = require("express");
-const router = express.Router({mergeParams: true});
-const mongoose =  require("mongoose");
+const router = express.Router({ mergeParams: true });
 const wrapAsync = require("../utils/wrapAsync.js");
-const Review = require("../models/reviews.js");
-const Listing = require("../models/listing.js");
-const {validateReview, isLoggedIn, isReviewAuthor} = require("../middleware.js");
-const { createReview } = require("../controllers/reviews.js");
-
+const limits = require("../utils/rateLimits.js");
+const { validateReview, isLoggedIn, isReviewAuthor, validateObjectIds } = require("../middleware.js");
 const reviewController = require("../controllers/reviews.js");
-const { createListing } = require("../controllers/listings.js");
 
-//reviews
-//Post review route
-router.post("/",isLoggedIn, validateReview, wrapAsync(reviewController.createReview));
+router.post("/", validateObjectIds, isLoggedIn, limits.write, validateReview, wrapAsync(reviewController.createReview));
 
-//delete review Route
-
-router.delete("/:reviewId", isLoggedIn, isReviewAuthor,  wrapAsync(reviewController.destroyReview)); 
+router.delete("/:reviewId", validateObjectIds, isLoggedIn, wrapAsync(isReviewAuthor), wrapAsync(reviewController.destroyReview));
 
 module.exports = router;

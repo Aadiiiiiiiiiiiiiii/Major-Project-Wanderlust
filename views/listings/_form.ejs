@@ -1,0 +1,66 @@
+<%
+// Shared by new.ejs and edit.ejs. Expects: action, isEdit, listing (or {}), originalImageUrl, submitLabel
+const v = listing || {};
+%>
+<form method="POST" action="<%= action %>" enctype="multipart/form-data" class="needs-validation grid gap-8 lg:grid-cols-[1fr_20rem]" novalidate data-loading-form>
+    <div class="card-surface space-y-6 p-6 sm:p-8">
+        <div>
+            <label for="title" class="field-label">Title</label>
+            <input id="title" type="text" name="listing[title]" value="<%= v.title || '' %>" maxlength="100" placeholder="Sunlit loft near Fort Kochi" class="field" required>
+            <p class="invalid-msg">Give your place a title.</p>
+        </div>
+
+        <div>
+            <label for="description" class="field-label">Description</label>
+            <textarea id="description" name="listing[description]" rows="6" maxlength="2000" class="field resize-y" placeholder="What makes it special? Mention the space, the view, and what's nearby." required><%= v.description || '' %></textarea>
+            <p class="invalid-msg">Describe your place in a sentence or two.</p>
+        </div>
+
+        <div class="grid gap-6 sm:grid-cols-2">
+            <div>
+                <label for="location" class="field-label">City or area</label>
+                <input id="location" type="text" name="listing[location]" value="<%= v.location || '' %>" maxlength="100" placeholder="Fort Kochi" class="field" required>
+                <p class="invalid-msg">Add the city or area.</p>
+            </div>
+            <div>
+                <label for="country" class="field-label">Country</label>
+                <input id="country" type="text" name="listing[country]" value="<%= v.country || '' %>" maxlength="60" placeholder="India" class="field" required>
+                <p class="invalid-msg">Add the country.</p>
+            </div>
+        </div>
+
+        <div class="sm:max-w-xs">
+            <label for="price" class="field-label">Price per night</label>
+            <div class="field-wrap relative">
+                <span class="pointer-events-none absolute inset-y-0 left-4 flex items-center font-semibold text-ink-soft">&#8377;</span>
+                <input id="price" type="number" name="listing[price]" value="<%= v.price ?? '' %>" min="0" max="10000000" step="1" placeholder="2500" class="field pl-9" required>
+            </div>
+            <p class="invalid-msg">Enter a price of 0 or more.</p>
+            <p class="field-hint">Guests see 18% GST added on top.</p>
+        </div>
+
+        <%- include("../includes/categories.ejs", { mode: "picker", selected: v.category || "", q: "", category: "" }) %>
+    </div>
+
+    <div class="space-y-4 lg:sticky lg:top-24 lg:self-start">
+        <div class="card-surface p-5">
+            <p class="field-label"><%= isEdit ? "Photo" : "Cover photo" %></p>
+            <label class="icon-trigger group relative block cursor-pointer overflow-hidden rounded-2xl border-2 border-dashed border-mist bg-paper transition hover:border-peacock focus-within:border-peacock" data-dropzone>
+                <input type="file" name="listing[image]" accept="image/png,image/jpeg,image/webp" class="sr-only" <%= isEdit ? "" : "required" %> data-image-input>
+                <img src="<%= originalImageUrl || '' %>" alt="" class="<%= originalImageUrl ? '' : 'is-hidden' %> aspect-[4/3] w-full object-cover" data-image-preview>
+                <div class="<%= originalImageUrl ? 'is-hidden' : '' %> flex aspect-[4/3] flex-col items-center justify-center gap-2 p-4 text-center" data-image-empty>
+                    <span class="grid h-12 w-12 place-items-center rounded-full bg-white text-peacock shadow-sm"><i data-lucide="image-plus" class="ai-pop h-6 w-6"></i></span>
+                    <span class="text-sm font-semibold">Choose a photo</span>
+                    <span class="text-xs text-ink-soft">PNG, JPG or WebP, up to 5 MB</span>
+                </div>
+                <span class="absolute bottom-3 right-3 <%= originalImageUrl ? '' : 'is-hidden' %> rounded-full bg-white/95 px-3 py-1.5 text-xs font-semibold shadow" data-image-change>Change photo</span>
+            </label>
+            <p class="mt-2 text-xs text-ink-soft" data-image-name></p>
+            <p class="invalid-msg">Add a photo of your place.</p>
+        </div>
+        <button class="icon-trigger btn btn-primary w-full py-3.5 text-base">
+            <i data-lucide="<%= isEdit ? 'save' : 'house-plus' %>" class="ai-rise h-5 w-5"></i><%= submitLabel %>
+        </button>
+        <a href="<%= isEdit ? `/listings/${v._id}` : '/listings' %>" class="btn btn-ghost w-full">Cancel</a>
+    </div>
+</form>

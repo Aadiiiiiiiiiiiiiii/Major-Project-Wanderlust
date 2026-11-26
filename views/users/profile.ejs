@@ -1,0 +1,124 @@
+<% layout("/layouts/boilerplate") -%>
+<% const joined = new Date(currUser.createdAt || currUser._id.getTimestamp()).toLocaleDateString("en-IN", { month: "long", year: "numeric" }); %>
+
+<section class="relative overflow-hidden border-b border-mist">
+    <div class="bg-topo absolute inset-0" aria-hidden="true"></div>
+    <div class="relative mx-auto flex max-w-5xl flex-col gap-6 px-4 py-10 sm:flex-row sm:items-center sm:px-6 lg:px-8">
+        <form action="/profile/avatar?_csrf=<%= csrfToken %>" method="POST" enctype="multipart/form-data" class="relative shrink-0" data-avatar-form data-loading-form>
+            <div class="relative h-32 w-32">
+                <div class="h-32 w-32 overflow-hidden rounded-full ring-4 ring-white shadow-lg" data-avatar-frame>
+                    <%- include("../includes/avatar.ejs", { user: currUser, size: "h-32 w-32 text-4xl" }) %>
+                </div>
+                <label class="icon-trigger absolute bottom-0 right-0 grid h-11 w-11 cursor-pointer place-items-center rounded-full bg-marigold text-ink shadow-md ring-4 ring-white transition hover:scale-105 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-peacock" title="Change profile photo">
+                    <span class="sr-only">Choose a new profile photo</span>
+                    <input type="file" name="avatar" accept="image/png,image/jpeg,image/webp" class="sr-only" data-avatar-input>
+                    <i data-lucide="camera" class="ai-pop h-5 w-5"></i>
+                </label>
+            </div>
+            <div class="is-hidden absolute left-1/2 top-full z-10 mt-3 flex -translate-x-1/2 gap-2 rounded-full border border-mist bg-white p-1.5 shadow-xl" data-avatar-actions>
+                <button type="button" class="btn btn-ghost px-3.5 py-1.5 text-sm" data-avatar-cancel>Cancel</button>
+                <button class="btn btn-primary px-3.5 py-1.5 text-sm"><i data-lucide="upload" class="h-4 w-4"></i>Save photo</button>
+            </div>
+        </form>
+
+        <div class="min-w-0 flex-1">
+            <h1 class="truncate text-[clamp(2rem,5vw,3rem)] font-extrabold leading-none"><%= currUser.username %></h1>
+            <p class="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-ink-soft">
+                <span class="inline-flex items-center gap-1.5"><i data-lucide="mail" class="h-4 w-4"></i><%= currUser.email %></span>
+                <span class="inline-flex items-center gap-1.5"><i data-lucide="calendar-days" class="h-4 w-4"></i>Joined <%= joined %></span>
+            </p>
+            <div class="mt-4 flex flex-wrap gap-3">
+                <span class="rounded-full bg-white px-4 py-1.5 text-sm ring-1 ring-mist"><strong><%= listings.length %></strong> <%= listings.length === 1 ? "listing" : "listings" %></span>
+                <span class="rounded-full bg-white px-4 py-1.5 text-sm ring-1 ring-mist"><strong><%= reviewCount %></strong> <%= reviewCount === 1 ? "review" : "reviews" %> written</span>
+                <% if (currUser.avatar && currUser.avatar.url) { %>
+                <form action="/profile/avatar?_method=DELETE" method="POST" data-confirm="Remove your profile photo?" data-confirm-body="Your initials will show instead." data-confirm-ok="Remove">
+                    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                    <button class="icon-trigger inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-semibold text-rose hover:bg-rose-tint"><i data-lucide="image-off" class="ai-wiggle h-4 w-4"></i>Remove photo</button>
+                </form>
+                <% } %>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="mx-auto max-w-5xl px-4 pt-8 sm:px-6 lg:px-8" data-tabs>
+    <div class="inline-flex flex-wrap gap-1 rounded-full border border-mist bg-white p-1" role="tablist" aria-label="Profile sections">
+        <button type="button" class="tab icon-trigger" role="tab" id="tab-listings" aria-controls="panel-listings" aria-selected="true" data-tab="listings"><i data-lucide="house" class="ai-rise mr-1.5 inline h-4 w-4 align-[-3px]"></i>Your listings</button>
+        <button type="button" class="tab icon-trigger" role="tab" id="tab-email" aria-controls="panel-email" aria-selected="false" data-tab="email"><i data-lucide="mail" class="ai-wiggle mr-1.5 inline h-4 w-4 align-[-3px]"></i>Email</button>
+        <button type="button" class="tab icon-trigger" role="tab" id="tab-password" aria-controls="panel-password" aria-selected="false" data-tab="password"><i data-lucide="key-round" class="ai-wiggle mr-1.5 inline h-4 w-4 align-[-3px]"></i>Password</button>
+    </div>
+
+    <!-- Listings -->
+    <div id="panel-listings" role="tabpanel" aria-labelledby="tab-listings" class="mt-8" data-panel="listings">
+        <% if (!listings.length) { %>
+        <div class="card-surface flex flex-col items-center px-6 py-14 text-center">
+            <span class="grid h-14 w-14 place-items-center rounded-full bg-peacock-tint text-peacock"><i data-lucide="house-plus" class="h-7 w-7"></i></span>
+            <h2 class="mt-4 text-2xl font-bold">You haven't listed a place yet</h2>
+            <p class="mt-2 max-w-sm text-ink-soft">Share a room, a home or a houseboat with travellers looking for somewhere to stay.</p>
+            <a href="/listings/new" class="btn btn-primary mt-6">List your place</a>
+        </div>
+        <% } else { %>
+        <ul class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            <% for (const l of listings) { %>
+            <li class="group">
+                <a href="/listings/<%= l._id %>" class="block">
+                    <div class="aspect-[4/3] overflow-hidden rounded-3xl bg-mist">
+                        <img src="<%= l.image && l.image.url %>" alt="<%= l.title %>" loading="lazy" class="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.05]">
+                    </div>
+                    <h3 class="mt-3 truncate font-semibold group-hover:text-peacock"><%= l.title %></h3>
+                    <p class="text-sm text-ink-soft"><%= l.location %></p>
+                    <p class="mt-0.5 text-sm"><strong>&#8377;<%= (l.price || 0).toLocaleString("en-IN") %></strong> night</p>
+                </a>
+                <div class="mt-2 flex gap-3 text-sm font-semibold">
+                    <a href="/listings/<%= l._id %>/edit" class="inline-flex items-center gap-1 text-peacock hover:underline"><i data-lucide="pencil" class="h-3.5 w-3.5"></i>Edit</a>
+                </div>
+            </li>
+            <% } %>
+        </ul>
+        <% } %>
+    </div>
+
+    <!-- Email -->
+    <div id="panel-email" role="tabpanel" aria-labelledby="tab-email" class="is-hidden mt-8 max-w-xl" data-panel="email">
+        <div class="card-surface p-6 sm:p-8">
+            <h2 class="text-2xl font-bold">Email address</h2>
+            <p class="mt-1.5 text-ink-soft">Password reset links and security alerts go here. We'll send a notice to your old address when it changes.</p>
+            <form action="/profile/email?_method=PUT" method="POST" class="needs-validation mt-6 space-y-5" novalidate data-loading-form>
+                <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                <div>
+                    <label for="email" class="field-label">New email</label>
+                    <div class="field-wrap relative">
+                        <i data-lucide="mail" class="pointer-events-none absolute left-4 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-ink-faint"></i>
+                        <input id="email" type="email" name="email" value="<%= currUser.email %>" autocomplete="email" maxlength="254" class="field pl-11" required>
+                    </div>
+                    <p class="invalid-msg">Enter a valid email address.</p>
+                </div>
+                <%- include("../includes/password-field.ejs", { id: "emailCurrentPassword", name: "currentPassword", label: "Current password", autocomplete: "current-password", invalid: "Enter your current password to confirm it's you." }) %>
+                <button class="icon-trigger btn btn-primary"><i data-lucide="save" class="ai-rise h-4 w-4"></i>Update email</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Password -->
+    <div id="panel-password" role="tabpanel" aria-labelledby="tab-password" class="is-hidden mt-8 max-w-xl" data-panel="password">
+        <% if (currUser.weakPassword) { %>
+        <div class="mb-5 flex items-start gap-3 rounded-2xl border border-marigold/50 bg-marigold-tint p-4">
+            <i data-lucide="shield-alert" class="mt-0.5 h-5 w-5 shrink-0"></i>
+            <p class="text-sm">Your current password was set before our new security rules. Choose a stronger one to protect your account.</p>
+        </div>
+        <% } %>
+        <div class="card-surface p-6 sm:p-8">
+            <h2 class="text-2xl font-bold">Change password</h2>
+            <p class="mt-1.5 text-ink-soft">Saving a new password signs you out on every other device.</p>
+            <form action="/profile/password?_method=PUT" method="POST" class="needs-validation mt-6 space-y-5" novalidate data-loading-form>
+                <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                <input type="hidden" value="<%= currUser.username %>" data-username>
+                <input type="hidden" value="<%= currUser.email %>" data-email>
+                <%- include("../includes/password-field.ejs", { id: "currentPassword", name: "currentPassword", label: "Current password", autocomplete: "current-password", invalid: "Enter your current password.", extraLink: '<a href="/forgot-password" class="text-sm font-semibold text-peacock hover:underline">Forgot it?</a>' }) %>
+                <%- include("../includes/password-field.ejs", { id: "newPassword", name: "newPassword", label: "New password", autocomplete: "new-password", meter: true, invalid: "Your password needs to meet every rule below." }) %>
+                <%- include("../includes/password-field.ejs", { id: "confirmPassword", name: "confirmPassword", label: "Confirm new password", autocomplete: "new-password", matchFor: "newPassword", invalid: "Re-enter your new password." }) %>
+                <button class="icon-trigger btn btn-primary"><i data-lucide="shield-check" class="ai-pop h-4 w-4"></i>Update password</button>
+            </form>
+        </div>
+    </div>
+</section>

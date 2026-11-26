@@ -1,0 +1,5 @@
+<% if (user && user.avatar && user.avatar.url) { %>
+<img src="<%= user.avatar.url %>" alt="" class="<%= size %> shrink-0 rounded-full object-cover" loading="lazy" decoding="async">
+<% } else { %>
+<span class="<%= size %> grid shrink-0 place-items-center rounded-full bg-peacock-tint font-display font-bold text-peacock" aria-hidden="true"><%= ((user && user.username) || "?").slice(0, 2).toUpperCase() %></span>
+<% } %>

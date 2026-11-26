@@ -3,22 +3,53 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>WanderLust</title>
-    <link rel="stylesheet" href="/css/style.css">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-rbsA2VBKQhggwzxH7pPCaAqO46MgnOM80zW1RWuH61DGLwZJEdK2Kadq2F9CUG65" crossorigin="anonymous">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css" integrity="sha512-Kc323vGBEqzTmouAECnVceyQqyqdsSiqLQISBL29aUW4U/M7pSPA/gEUZQqv1cwx4OnYxTxve5UMg5GT6L4JJg==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <meta name="color-scheme" content="light">
+    <meta name="theme-color" content="#0E5E6F">
+    <meta name="description" content="Find and host stays across India and around the world on Wanderlust.">
+    <title><%= title ? `${title} | Wanderlust` : "Wanderlust" %></title>
+    <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
     <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@300;400;500;600&display=swap" rel="stylesheet">
-<link href="/css/rating.css" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Instrument+Sans:wght@400..700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/app.css">
+    <script src="/vendor/lucide/lucide.min.js" defer></script>
+    <script src="/js/app.js" defer></script>
 </head>
-<body>
+<body class="flex min-h-screen flex-col">
+    <a href="#main" class="sr-only z-50 rounded-full bg-ink px-4 py-2 text-white focus:not-sr-only focus:fixed focus:left-4 focus:top-4">Skip to content</a>
+
     <%- include("../includes/navbar.ejs") %>
-    <div class="container">
-        <%- include("../includes/flash.ejs") %> <%- body %>
+
+    <% if (currUser && currUser.weakPassword && currentPath !== "/profile") { %>
+    <div class="border-b border-marigold/40 bg-marigold-tint">
+        <div class="mx-auto flex max-w-7xl flex-wrap items-center gap-x-4 gap-y-2 px-4 py-2.5 text-sm sm:px-6 lg:px-8">
+            <i data-lucide="shield-alert" class="h-4 w-4 shrink-0 text-ink"></i>
+            <p class="flex-1">Your password doesn't meet our security rules. Update it to keep your account safe.</p>
+            <a href="/profile#password" class="font-semibold underline decoration-2 underline-offset-4 hover:text-peacock">Update password</a>
+        </div>
     </div>
+    <% } %>
+
+    <%- include("../includes/flash.ejs") %>
+
+    <main id="main" class="flex-1">
+        <%- body %>
+    </main>
+
     <%- include("../includes/footer.ejs") %>
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-kenU1KFdBIe4zVF0s0G1M5b4hcpxyD9F7jL+jjXkk+Q2h455rYXK/7HAuoJl+0I4" crossorigin="anonymous"></script>
-    <script src="/js/script.js"></script>
+
+    <dialog id="confirm-dialog" class="m-auto w-[min(92vw,26rem)] rounded-3xl border border-mist bg-white p-0 text-ink shadow-2xl">
+        <div class="p-6">
+            <div class="mb-4 grid h-12 w-12 place-items-center rounded-2xl bg-rose-tint text-rose">
+                <i data-lucide="trash-2" class="h-6 w-6"></i>
+            </div>
+            <h2 class="text-xl font-semibold" data-confirm-title>Are you sure?</h2>
+            <p class="mt-2 text-ink-soft" data-confirm-body>This can't be undone.</p>
+            <div class="mt-6 flex justify-end gap-2">
+                <button type="button" class="btn btn-ghost" data-confirm-cancel>Cancel</button>
+                <button type="button" class="btn btn-danger" data-confirm-ok>Delete</button>
+            </div>
+        </div>
+    </dialog>
 </body>
 </html>

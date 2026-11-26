@@ -1,14 +1,17 @@
-<footer>
-    <div class="f-info">
-        <div class="f-info-socials">
-            <i class="fa-brands fa-square-facebook"></i>
-            <i class="fa-brands fa-square-instagram"></i>
-            <i class="fa-brands fa-linkedin"></i>
+<footer class="mt-20 border-t border-mist bg-white">
+    <div class="mx-auto flex max-w-7xl flex-col gap-6 px-4 py-10 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
+        <div class="flex items-center gap-3">
+            <span class="grid h-9 w-9 place-items-center rounded-full bg-peacock text-white"><i data-lucide="compass" class="h-[18px] w-[18px]"></i></span>
+            <div>
+                <p class="font-display text-lg font-bold text-peacock">wanderlust</p>
+                <p class="text-sm text-ink-soft">&copy; <%= new Date().getFullYear() %> Wanderlust Private Limited</p>
+            </div>
         </div>
-        <div class="f-info-brand">&copy; WanderLust Private Limited</div>
-        <div class="f-info-links">
-            <a href="/privacy">Privacy</a>
-            <a href="/terms">Terms</a>
-        </div>
+        <nav class="flex flex-wrap gap-x-6 gap-y-2 text-sm font-medium text-ink-soft" aria-label="Footer">
+            <a href="/listings" class="hover:text-peacock">Explore stays</a>
+            <a href="/listings/new" class="hover:text-peacock">Host your place</a>
+            <a href="/privacy" class="hover:text-peacock">Privacy</a>
+            <a href="/terms" class="hover:text-peacock">Terms</a>
+        </nav>
     </div>
 </footer>

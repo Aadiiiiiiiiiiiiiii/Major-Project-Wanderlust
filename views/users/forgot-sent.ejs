@@ -1,0 +1,14 @@
+<% layout("/layouts/boilerplate") -%>
+<section class="mx-auto flex max-w-lg flex-col items-center px-4 py-20 text-center sm:px-6">
+    <span class="enter enter-1 relative grid h-20 w-20 place-items-center rounded-full bg-peacock text-white">
+        <i data-lucide="mail-check" class="h-9 w-9"></i>
+        <span class="absolute -right-1 -top-1 h-6 w-6 animate-ping rounded-full bg-marigold/60 motion-reduce:hidden"></span>
+        <span class="absolute -right-1 -top-1 h-6 w-6 rounded-full bg-marigold ring-4 ring-paper"></span>
+    </span>
+    <h1 class="enter enter-2 mt-8 text-4xl font-extrabold">Check your email</h1>
+    <p class="enter enter-3 mt-3 text-lg leading-relaxed text-ink-soft">
+        If an account matches <% if (email) { %><strong class="text-ink"><%= email %></strong><% } else { %>what you entered<% } %>, we've sent a link to reset the password. It expires in <%= minutes %> minutes.
+    </p>
+    <p class="enter enter-3 mt-4 text-sm text-ink-soft">Nothing after a few minutes? Check your spam folder, or <a href="/forgot-password" class="font-semibold text-peacock hover:underline">try again</a>.</p>
+    <a href="/login" class="enter enter-4 btn btn-outline mt-8">Back to log in</a>
+</section>

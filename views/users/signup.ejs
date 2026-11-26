@@ -1,40 +1,37 @@
 <% layout("/layouts/boilerplate") -%>
+<section class="mx-auto grid max-w-6xl gap-8 px-4 py-10 sm:px-6 lg:min-h-[calc(100vh-12rem)] lg:grid-cols-2 lg:px-8">
+    <%- include("../includes/auth-aside.ejs", { heading: "Find a stay. Or host one.", body: "One account lets you review places you've stayed and list your own for travellers." }) %>
 
-<div class="row mt-3">
-    <h1 class="col-6 offset-3">Signup on Wanderlust</h1>
-    <div class="col-6 offset-3" >
-        <form action="/signup" method="POST" class="needs-validation" novalidate>
-            <div class="mb-3">
-                <label for="username" class="form-label">Username</label>
-                <input 
-                    type="text" 
-                    id="username"
-                    name="username" 
-                    class="form-control"    
-                    required>
-                <div class="valid-feedback">
-                    looks Good
+    <div class="flex items-center">
+        <div class="mx-auto w-full max-w-md">
+            <h1 class="enter enter-1 text-4xl font-extrabold">Create your account</h1>
+            <p class="enter enter-2 mt-2 text-ink-soft">Already have one? <a href="/login" class="font-semibold text-peacock hover:underline">Log in</a></p>
+
+            <form action="/signup" method="POST" class="needs-validation enter enter-3 mt-8 space-y-5" novalidate data-loading-form>
+                <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                <div>
+                    <label for="username" class="field-label">Username</label>
+                    <div class="field-wrap relative">
+                        <i data-lucide="at-sign" class="pointer-events-none absolute left-4 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-ink-faint"></i>
+                        <input id="username" type="text" name="username" value="<%= form.username || '' %>" autocomplete="username" minlength="3" maxlength="30" pattern="[a-zA-Z0-9_.\-]+" class="field pl-11" required data-username>
+                    </div>
+                    <p class="invalid-msg">Use 3 to 30 letters, numbers, dots, dashes or underscores.</p>
                 </div>
-            </div>
-            <div class="mb-3">
-                <label for="email" class="form-label">Email</label>
-                <input 
-                    type="email" 
-                    id="email"
-                    name="email" 
-                    class="form-control"    
-                    required>
-            </div>
-            <div class="mb-3">
-                <label for="password" class="form-label">Password</label>
-                <input 
-                    type="password" 
-                    id="password"
-                    name="password" 
-                    class="form-control"    
-                    required>
-            </div>
-            <button class="btn btn-success">Signup</button>
-        </form>
+                <div>
+                    <label for="email" class="field-label">Email</label>
+                    <div class="field-wrap relative">
+                        <i data-lucide="mail" class="pointer-events-none absolute left-4 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-ink-faint"></i>
+                        <input id="email" type="email" name="email" value="<%= form.email || '' %>" autocomplete="email" maxlength="254" class="field pl-11" required data-email>
+                    </div>
+                    <p class="field-hint">We'll only use this for password resets and account alerts.</p>
+                    <p class="invalid-msg">Enter a valid email address.</p>
+                </div>
+                <%- include("../includes/password-field.ejs", { id: "password", name: "password", label: "Password", autocomplete: "new-password", meter: true, invalid: "Your password needs to meet every rule below." }) %>
+                <%- include("../includes/password-field.ejs", { id: "confirmPassword", name: "confirmPassword", label: "Confirm password", autocomplete: "new-password", matchFor: "password", invalid: "Re-enter your password." }) %>
+                <button class="icon-trigger btn btn-primary w-full py-3.5 text-base">
+                    <i data-lucide="user-plus" class="ai-pop h-5 w-5"></i>Create account
+                </button>
+            </form>
+        </div>
     </div>
-</div>        
+</section>

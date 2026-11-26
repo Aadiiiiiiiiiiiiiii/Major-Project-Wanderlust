@@ -1,42 +1,51 @@
 const mongoose = require("mongoose");
-const Schema  = mongoose.Schema;
+const Schema = mongoose.Schema;
 const Review = require("./reviews.js");
-const { string } = require("joi");
 
-const listingSchema = new Schema({
-    title: {
-        type: String,
-        required: true
-    },
-    description: String,
-    image: {
-        url: String,
-        filename: String,
+const listingSchema = new Schema(
+    {
+        title: {
+            type: String,
+            required: true,
         },
-    price: Number,
-    location: String,
-    country: String,
-    reviews: [
-        {
+        description: String,
+        image: {
+            url: String,
+            filename: String,
+        },
+        price: Number,
+        location: String,
+        country: String,
+        category: {
+            type: String,
+            enum: [
+                "trending", "rooms", "iconic-cities", "mountains", "castles", "pools",
+                "camping", "farms", "arctic", "domes", "boats", "",
+            ],
+            default: "",
+        },
+        reviews: [
+            {
+                type: Schema.Types.ObjectId,
+                ref: "Review",
+            },
+        ],
+        owner: {
             type: Schema.Types.ObjectId,
-            ref: "Review",
+            ref: "User",
         },
-    ],
-    owner: {
-        type: Schema.Types.ObjectId,
-        ref: "User",
     },
-    // category: {
-    //     type:String,
-    //     enum: ["apartment", "house", "room"],
-    // }
-});
+    { timestamps: true }
+);
+
+listingSchema.index({ category: 1 });
+listingSchema.index({ owner: 1 });
 
 listingSchema.post("findOneAndDelete", async (listing) => {
     if (listing) {
-    await Review.deleteMany({_id : {$in: listing.reviews}});
+        await Review.deleteMany({ _id: { $in: listing.reviews } });
     }
-})
+});
 
 const Listing = mongoose.model("Listing", listingSchema);
 module.exports = Listing;

@@ -1,8 +1,16 @@
 <% layout("/layouts/boilerplate") %>
-
-
-<div class="row mt-3">
-    <div class="alert alert-danger col-6 offset-3" role="alert">
-        <p class="alert-heading"><%= message %></p>
+<section class="relative overflow-hidden">
+    <div class="bg-topo absolute inset-0" aria-hidden="true"></div>
+    <div class="relative mx-auto flex max-w-xl flex-col items-center px-4 py-24 text-center">
+        <span class="grid h-20 w-20 place-items-center rounded-full bg-white text-peacock ring-1 ring-mist">
+            <i data-lucide="<%= statusCode === 404 ? 'compass' : 'triangle-alert' %>" class="<%= statusCode === 404 ? 'ai-spin-slow' : '' %> h-9 w-9"></i>
+        </span>
+        <p class="mt-6 font-display text-7xl font-extrabold text-peacock"><%= statusCode %></p>
+        <h1 class="mt-2 text-3xl font-bold"><%= statusCode === 404 ? "This page wandered off" : statusCode === 403 ? "That request wasn't allowed" : "Something didn't work" %></h1>
+        <p class="mt-3 text-lg text-ink-soft"><%= message %></p>
+        <div class="mt-8 flex flex-wrap justify-center gap-2">
+            <a href="/listings" class="btn btn-primary">Explore stays</a>
+            <button type="button" class="btn btn-outline" data-back>Go back</button>
+        </div>
     </div>
-</div>
+</section>

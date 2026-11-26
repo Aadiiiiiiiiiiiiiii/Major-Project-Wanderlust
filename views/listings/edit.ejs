@@ -1,53 +1,9 @@
 <% layout("/layouts/boilerplate") -%>
-<div class="row mt-3">  
-    <div class="col-8 offset-2">
-    <h3>Edit Your listing</h3>
-    <form method="POST" action="/listings/<%= listing._id%>?_method=PUT" novalidate class="needs-validation" enctype="multipart/form-data">
-
-        <div class="mb-3">
-            <label for="title" class="form-label">Title</label>
-            <input type="text" name="listing[title]" value="<%= listing.title %>" class="form-control" required>   
-            <div class="valid-feedback">Title looks Good</div>
-        </div>
-
-        <div class="mb-3">
-            <label for="description" class="form-label">Descriptio</label>
-            <textarea name="listing[description]" class="form-control" required><%= listing.description %></textarea>
-            <div class="invalid-feedback">Please enter a short description</div>
-        </div>
-
-        <div class="mb-3">
-            Original Listing Image
-            <img src="<%= originalImageUrl %>">
-        </div>
-
-        <div class="mb-3">
-            <label for="image" class="form-label">Upload New Image</label>
-            <input type="file" name="listing[image]" accept=".png,.jpg,.jpeg,image/png,image/jpeg" class="form-control">
-        </div>
-        
-        <div class="row">
-            <div class="mb-3 col-md-4">
-                <label for="price" class="form-label">Price</label>
-                <input type="number" name="listing[price]" value="<%= listing.price %>" class="form-control" required>
-                <div class="invalid-feedback">Price should be valid</div>
-            </div>
-
-            <div class="mb-3 col-mid-8">
-                <label for="country" class="form-label">country</label>
-                <input type="text" name="listing[country]" value="<%= listing.country %>" class="form-control" required>
-                <div class="invalid-feedback">Country should be valid</div>
-            </div>
-        </div>
-
-        <div class="mb-3">
-            <label for="location" class="form-label">Location</label>
-            <input type="text" name="listing[location]" value="<%= listing.location %>" class="form-control" required>
-            <div class="invalid-feedback">Location should be valid</div>
-        </div>
-           
-        <br><br>
-        <button class="btn btn-dark edit-btn mt-3">Edit</button>
-    </form>
-    </div>  
-</div>
+<section class="mx-auto max-w-6xl px-4 pt-10 sm:px-6 lg:px-8">
+    <a href="/listings/<%= listing._id %>" class="inline-flex items-center gap-1.5 text-sm font-semibold text-ink-soft hover:text-peacock"><i data-lucide="arrow-left" class="h-4 w-4"></i>Back to listing</a>
+    <h1 class="mt-3 text-[clamp(2rem,4.5vw,3rem)] font-extrabold">Edit listing</h1>
+    <p class="mt-2 max-w-xl text-lg text-ink-soft">Changes go live as soon as you save.</p>
+    <div class="mt-8">
+        <%- include("_form.ejs", { action: `/listings/${listing._id}?_method=PUT&_csrf=${csrfToken}`, isEdit: true, listing, originalImageUrl, submitLabel: "Save changes" }) %>
+    </div>
+</section>

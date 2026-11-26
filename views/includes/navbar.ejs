@@ -1,64 +1,91 @@
-<style>
-    .search-btn {
-        background-color: #fe424d;
-        color:#fff;
-        border-radius: 25px;
-        padding: 0 1rem 0 1rem;
-    }
-    .search-btn:hover {
-        background-color: #fe424d;
-        color:#fff;
-    }
+<header class="sticky top-0 z-40 border-b border-mist/80 bg-paper/85 backdrop-blur-md">
+    <nav class="mx-auto flex h-[4.5rem] max-w-7xl items-center gap-3 px-4 sm:px-6 lg:px-8" aria-label="Main">
+        <a href="/listings" class="icon-trigger group flex items-center gap-2.5" aria-label="Wanderlust home">
+            <span class="grid h-10 w-10 place-items-center rounded-full bg-peacock text-white transition-transform duration-300 group-hover:scale-105">
+                <i data-lucide="compass" class="ai-spin h-5 w-5"></i>
+            </span>
+            <span class="font-display text-[1.35rem] font-bold tracking-tight text-peacock">wanderlust</span>
+        </a>
 
-    .search-btn i {
-        display: inline;
-        margin-right: 0.5rem;
-    }
+        <% if (currentPath !== "/listings") { %>
+        <form action="/listings" method="GET" role="search" class="icon-trigger mx-auto hidden w-full max-w-sm items-center rounded-full border border-mist bg-white py-1 pl-4 pr-1 transition focus-within:border-peacock focus-within:ring-4 focus-within:ring-peacock/15 md:flex">
+            <label for="nav-search" class="sr-only">Search stays</label>
+            <input id="nav-search" name="q" type="search" maxlength="80" placeholder="Search a city, country or stay" class="w-full bg-transparent text-sm outline-none placeholder:text-ink-faint" value="<%= typeof q === 'string' ? q : '' %>">
+            <button class="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-peacock text-white transition hover:bg-peacock-deep" aria-label="Search">
+                <i data-lucide="search" class="ai-wiggle h-4 w-4"></i>
+            </button>
+        </form>
+        <% } else { %>
+        <div class="mx-auto"></div>
+        <% } %>
 
-    .search-inp {
-        border-radius: 25px;
-        padding: 0.5rem 3rem 0.5rem 3rem;
-    }
+        <div class="ml-auto hidden items-center gap-1 md:flex">
+            <a href="/listings/new" class="icon-trigger btn btn-ghost">
+                <i data-lucide="house-plus" class="ai-rise h-[18px] w-[18px]"></i>
+                List your place
+            </a>
+            <% if (!currUser) { %>
+                <a href="/login" class="btn btn-ghost">Log in</a>
+                <a href="/signup" class="btn btn-primary">Sign up</a>
+            <% } else { %>
+                <div class="relative" data-menu>
+                    <button type="button" class="flex items-center gap-2 rounded-full border border-mist bg-white py-1 pl-1 pr-3 transition hover:border-peacock" aria-haspopup="menu" aria-expanded="false" data-menu-button>
+                        <%- include("avatar.ejs", { user: currUser, size: "h-8 w-8 text-xs" }) %>
+                        <span class="max-w-[8rem] truncate text-sm font-semibold"><%= currUser.username %></span>
+                        <i data-lucide="chevron-down" class="h-4 w-4 text-ink-soft transition-transform duration-200" data-menu-chevron></i>
+                    </button>
+                    <div class="is-hidden absolute right-0 mt-2 w-60 origin-top-right rounded-2xl border border-mist bg-white p-1.5 shadow-xl shadow-ink/5" role="menu" data-menu-panel>
+                        <div class="px-3 py-2.5">
+                            <p class="truncate text-sm font-semibold"><%= currUser.username %></p>
+                            <p class="truncate text-sm text-ink-soft"><%= currUser.email %></p>
+                        </div>
+                        <div class="my-1 h-px bg-mist"></div>
+                        <a href="/profile" role="menuitem" class="icon-trigger flex items-center gap-3 rounded-xl px-3 py-2 text-sm hover:bg-peacock-tint">
+                            <i data-lucide="circle-user-round" class="ai-pop h-4 w-4 text-peacock"></i> Profile and settings
+                        </a>
+                        <a href="/profile#listings" role="menuitem" class="icon-trigger flex items-center gap-3 rounded-xl px-3 py-2 text-sm hover:bg-peacock-tint">
+                            <i data-lucide="house" class="ai-rise h-4 w-4 text-peacock"></i> Your listings
+                        </a>
+                        <a href="/profile#password" role="menuitem" class="icon-trigger flex items-center gap-3 rounded-xl px-3 py-2 text-sm hover:bg-peacock-tint">
+                            <i data-lucide="key-round" class="ai-wiggle h-4 w-4 text-peacock"></i> Change password
+                        </a>
+                        <div class="my-1 h-px bg-mist"></div>
+                        <form action="/logout" method="POST">
+                            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                            <button role="menuitem" class="icon-trigger flex w-full items-center gap-3 rounded-xl px-3 py-2 text-left text-sm text-rose hover:bg-rose-tint">
+                                <i data-lucide="log-out" class="ai-nudge h-4 w-4"></i> Log out
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            <% } %>
+        </div>
 
-    #navbarNavAltMarkup {
-        color: #000;
-        font-weight: 500;
-        background-color: ghostwhite;
-    }
-</style>
-
-<nav class="navbar navbar-expand-md bg-body-light border-bottom sticky-top">
-    <div class="container-fluid">
-        <a class="navbar-brand" href="/listings">
-            <i class="fa-solid fa-compass"></i></a>
-        <button 
-            class="navbar-toggler" 
-            type="button" 
-            data-bs-toggle="collapse" 
-            data-bs-target="#navbarNavAltMarkup">
-            <span class="navbar-toggler-icon"></span>
+        <button type="button" class="ml-auto grid h-10 w-10 place-items-center rounded-full border border-mist bg-white md:hidden" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-nav" data-mobile-toggle>
+            <i data-lucide="menu" class="h-5 w-5" data-mobile-icon-open></i>
+            <i data-lucide="x" class="is-hidden h-5 w-5" data-mobile-icon-close></i>
         </button>
-        <div class="collapse navbar-collapse" id="navbarNavAltMarkup">
-            <div class="navbar-nav">
-                <a class="nav-item nav-link" href="/listings">Explore</a>
-            </div>
-            <div class="navbar-nav ms-auto">
-                <form class="d-flex" role="search">
-                    <input class="form-control me-2 search-inp" type="search" placeholder="Search Destinations">
-                    <button class="btn search-btn" type="submit">
-                        <i class="fa-solid fa-magnifying-glass"></i>Search</button>
+    </nav>
+
+    <div id="mobile-nav" class="is-hidden border-t border-mist bg-paper px-4 pb-5 pt-3 md:hidden">
+        <form action="/listings" method="GET" role="search" class="mb-3 flex items-center rounded-full border border-mist bg-white py-1 pl-4 pr-1">
+            <label for="m-search" class="sr-only">Search stays</label>
+            <input id="m-search" name="q" type="search" maxlength="80" placeholder="Search stays" class="w-full bg-transparent text-sm outline-none">
+            <button class="grid h-9 w-9 place-items-center rounded-full bg-peacock text-white" aria-label="Search"><i data-lucide="search" class="h-4 w-4"></i></button>
+        </form>
+        <div class="flex flex-col gap-1 text-[0.95rem] font-semibold">
+            <a href="/listings" class="flex items-center gap-3 rounded-xl px-3 py-2.5 hover:bg-peacock-tint"><i data-lucide="compass" class="h-5 w-5 text-peacock"></i> Explore stays</a>
+            <a href="/listings/new" class="flex items-center gap-3 rounded-xl px-3 py-2.5 hover:bg-peacock-tint"><i data-lucide="house-plus" class="h-5 w-5 text-peacock"></i> List your place</a>
+            <% if (!currUser) { %>
+                <a href="/login" class="flex items-center gap-3 rounded-xl px-3 py-2.5 hover:bg-peacock-tint"><i data-lucide="log-in" class="h-5 w-5 text-peacock"></i> Log in</a>
+                <a href="/signup" class="btn btn-primary mt-2">Sign up</a>
+            <% } else { %>
+                <a href="/profile" class="flex items-center gap-3 rounded-xl px-3 py-2.5 hover:bg-peacock-tint"><i data-lucide="circle-user-round" class="h-5 w-5 text-peacock"></i> Profile and settings</a>
+                <form action="/logout" method="POST">
+                    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                    <button class="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-rose hover:bg-rose-tint"><i data-lucide="log-out" class="h-5 w-5"></i> Log out</button>
                 </form>
-            </div>
-            <div class="navbar-nav ms-auto">
-                <a class="nav-item nav-link" href="/listings/new">Airbnb your home</a>
-                <% if(!currUser) { %>
-                <a class="nav-item nav-link" href="/signup"><b>Sign up</b></a>
-                <a class="nav-item nav-link" href="/login"><b>Log in</b></a>
-                <% }  %> <% if(currUser) { %>
-                <a class="nav-item nav-link" href="/logout"><b>Log out</b></a>
-                <% } %>
-            </div>
+            <% } %>
         </div>
     </div>
-</nav>
-  
+</header>

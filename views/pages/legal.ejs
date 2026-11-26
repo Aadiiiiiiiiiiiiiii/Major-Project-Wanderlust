@@ -1,0 +1,21 @@
+<% layout("/layouts/boilerplate") -%>
+<article class="prose-legal mx-auto max-w-2xl px-4 py-14 sm:px-6">
+    <h1 class="text-4xl font-extrabold"><%= page === "privacy" ? "Privacy" : "Terms of use" %></h1>
+    <% if (page === "privacy") { %>
+        <p class="mt-4">This page explains what Wanderlust stores about you and why.</p>
+        <h2>What we store</h2>
+        <p>Your username, email address, profile photo, listings and reviews. Passwords are stored only as a salted bcrypt hash, so nobody, including us, can read them.</p>
+        <h2>How we use your email</h2>
+        <p>Only for password reset links and alerts when your email or password changes. We don't send marketing email.</p>
+        <h2>Cookies</h2>
+        <p>One session cookie keeps you logged in. It is HTTP-only and is not used for tracking.</p>
+    <% } else { %>
+        <p class="mt-4">By using Wanderlust you agree to keep your listings accurate and your reviews honest.</p>
+        <h2>Hosts</h2>
+        <p>You're responsible for the places you list, including their photos, descriptions and prices.</p>
+        <h2>Guests</h2>
+        <p>Reviews should describe a real stay. We may remove reviews that are abusive or misleading.</p>
+        <h2>Accounts</h2>
+        <p>Keep your password private. Accounts are locked for 15 minutes after repeated failed log-ins.</p>
+    <% } %>
+</article>

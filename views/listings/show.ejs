@@ -1,79 +1,142 @@
 <% layout("/layouts/boilerplate") -%>
-<div class="row mt-3">
-  <div class="col-8 offset-3">
-    <h3><%= listing.title %></h3>
-  </div>
+<%
+const isOwner = currUser && listing.owner && listing.owner._id.equals(currUser._id);
+const price = listing.price || 0;
+const gst = Math.round(price * 0.18);
+const fmt = (n) => n.toLocaleString("en-IN");
+const fmtDate = (d) => d ? new Date(d).toLocaleDateString("en-IN", { month: "long", year: "numeric" }) : "";
+%>
 
+<article class="mx-auto max-w-6xl px-4 pt-6 sm:px-6 lg:px-8">
+    <a href="/listings" class="group inline-flex items-center gap-1.5 text-sm font-semibold text-ink-soft hover:text-peacock">
+        <i data-lucide="arrow-left" class="h-4 w-4 transition-transform group-hover:-translate-x-1"></i> All stays
+    </a>
 
-  <div class="card col-6 offset-3 show-card listing-card">
-    <img src="<%= listing.image.url%>" class="card-img-top show-img" alt="listing_image">
-    <div class="card-body">
-      <p class="card-text">Owned By: <i><%= listing.owner.username %></i></p>
-        
-        <p class="card-text"><%= listing.description %></p>
-        <p class="card-text"> &#8377; <%= listing.price.toLocaleString("en-IN") %></p>
-        <p class="card-text"><%= listing.location %></p>
-        <p class="card-text"><%= listing.country %></p>      
+    <header class="mt-4 flex flex-wrap items-end justify-between gap-4">
+        <div class="min-w-0">
+            <h1 class="text-[clamp(2rem,4.5vw,3.25rem)] font-extrabold leading-[1.02]"><%= listing.title %></h1>
+            <p class="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-ink-soft">
+                <span class="inline-flex items-center gap-1.5"><i data-lucide="map-pin" class="h-4 w-4 text-peacock"></i><%= [listing.location, listing.country].filter(Boolean).join(", ") %></span>
+                <% if (avgRating) { %>
+                <a href="#reviews" class="inline-flex items-center gap-1.5 hover:text-ink"><i data-lucide="star" class="h-4 w-4 fill-marigold text-marigold"></i><strong class="text-ink"><%= avgRating.toFixed(1) %></strong> (<%= listing.reviews.length %> <%= listing.reviews.length === 1 ? "review" : "reviews" %>)</a>
+                <% } else { %>
+                <span class="inline-flex items-center gap-1.5"><i data-lucide="sparkles" class="h-4 w-4 text-marigold"></i>New stay</span>
+                <% } %>
+            </p>
+        </div>
+        <% if (isOwner) { %>
+        <div class="flex gap-2">
+            <a href="/listings/<%= listing._id %>/edit" class="icon-trigger btn btn-outline"><i data-lucide="pencil" class="ai-wiggle h-4 w-4"></i>Edit</a>
+            <form method="POST" action="/listings/<%= listing._id %>?_method=DELETE" data-confirm="Delete this listing?" data-confirm-body="“<%= listing.title %>” and all its reviews will be removed for good.">
+                <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                <button class="icon-trigger btn btn-danger-ghost"><i data-lucide="trash-2" class="ai-wiggle h-4 w-4"></i>Delete</button>
+            </form>
+        </div>
+        <% } %>
+    </header>
+
+    <div class="mt-6 overflow-hidden rounded-[2rem] bg-mist">
+        <img src="<%= listing.image && listing.image.url %>" alt="<%= listing.title %>" class="aspect-[16/9] max-h-[34rem] w-full object-cover" fetchpriority="high">
     </div>
-  </div>
-<br>
 
-<% if(currUser && listing.owner._id.equals(currUser._id)) { %>
-  <div class="btns">
-    <a href="/listings/<%=listing._id%>/edit" class="btn btn-dark col-1 offset-3 edit-btn">Edit</a>
-  
-    <form method="POST" action="/listings/<%= listing._id %>?_method=DELETE">
-      <button class="btn btn-dark offset-5 ">Delete</button>
-    </form> 
-  </div>
-<% } %>
+    <div class="mt-10 grid gap-10 lg:grid-cols-[1fr_22rem] lg:gap-14">
+        <div class="min-w-0">
+            <div class="flex items-center gap-4 border-b border-mist pb-6">
+                <%- include("../includes/avatar.ejs", { user: listing.owner, size: "h-14 w-14 text-base" }) %>
+                <div>
+                    <p class="text-lg font-semibold">Hosted by <%= listing.owner ? listing.owner.username : "a Wanderlust host" %></p>
+                    <% if (listing.owner && listing.owner.createdAt) { %>
+                    <p class="text-sm text-ink-soft">Hosting since <%= fmtDate(listing.owner.createdAt) %></p>
+                    <% } %>
+                </div>
+            </div>
 
-<div class="col-8 offset-3 mb-3">
-  <hr>
-  <% if(currUser) { %>
-  <h4>Leave a Review</h4>
-  <form action="/listings/<%= listing.id %>/reviews" method="POST" novalidate class="needs-validation">
-    <div class="mb-3 mt-3">
-    <label for="rating" class="form-label">Rating</label>
-    <fieldset class="starability-slot">
-      <legend>First rating:</legend>
-      <input type="radio" id="no-rate" class="input-no-rate" name="review[rating]" value="1" checked aria-label="No review[rating]." />
-      <input type="radio" id="first-rate1" name="review[rating]" value="1" />
-      <label for="first-rate1" title="Terrible">1 star</label>
-      <input type="radio" id="first-rate2" name="review[rating]" value="2" />
-      <label for="first-rate2" title="Not good">2 stars</label>
-      <input type="radio" id="first-rate3" name="review[rating]" value="3" />
-      <label for="first-rate3" title="Average">3 stars</label>
-      <input type="radio" id="first-rate4" name="review[rating]" value="4" />
-      <label for="first-rate4" title="Very good">4 stars</label>
-      <input type="radio" id="first-rate5" name="review[rating]" value="5" />
-      <label for="first-rate5" title="Amazing">5 stars</label>
-    </fieldset>
-  </div>
-    <div class="mb-3 mt-3">
-      <label for="comment" class="form-label">Comments</label>
-      <textarea id="comment" name="review[comment]" cols="30" rows="5" class="form-control" required></textarea>
-      <div class="invalid-feedback">Please add some comments for review</div>
+            <div class="border-b border-mist py-8">
+                <h2 class="text-2xl font-bold">About this place</h2>
+                <p class="mt-3 max-w-prose whitespace-pre-line text-[1.05rem] leading-relaxed text-ink-soft"><%= listing.description %></p>
+            </div>
+
+            <section id="reviews" class="scroll-mt-28 py-8">
+                <div class="flex flex-wrap items-baseline gap-3">
+                    <h2 class="text-2xl font-bold">Reviews</h2>
+                    <% if (avgRating) { %><p class="text-ink-soft"><strong class="text-ink"><%= avgRating.toFixed(1) %></strong> out of 5 from <%= listing.reviews.length %> <%= listing.reviews.length === 1 ? "guest" : "guests" %></p><% } %>
+                </div>
+
+                <% if (currUser) { %>
+                <form action="/listings/<%= listing._id %>/reviews" method="POST" class="needs-validation card-surface mt-6 p-6" novalidate data-loading-form>
+                    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                    <fieldset>
+                        <legend class="field-label">Your rating</legend>
+                        <div class="star-input mt-1">
+                            <% for (let i = 5; i >= 1; i--) { %>
+                            <input type="radio" id="rate-<%= i %>" name="review[rating]" value="<%= i %>" <%= i === 5 ? "checked" : "" %>>
+                            <label for="rate-<%= i %>" title="<%= ['', 'Poor', 'Fair', 'Good', 'Very good', 'Excellent'][i] %>">
+                                <span class="sr-only"><%= i %> star<%= i > 1 ? "s" : "" %></span>
+                                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6L2.5 9.4l6.6-.8z"/></svg>
+                            </label>
+                            <% } %>
+                        </div>
+                    </fieldset>
+                    <div class="mt-5">
+                        <label for="comment" class="field-label">What was your stay like?</label>
+                        <textarea id="comment" name="review[comment]" rows="4" maxlength="1000" class="field resize-y" placeholder="The view, the host, the neighbourhood…" required></textarea>
+                        <p class="invalid-msg">Write a few words about your stay.</p>
+                    </div>
+                    <button class="icon-trigger btn btn-primary mt-5"><i data-lucide="send" class="ai-nudge h-4 w-4"></i>Post review</button>
+                </form>
+                <% } else { %>
+                <div class="mt-6 flex flex-wrap items-center gap-4 rounded-3xl bg-peacock-tint p-5">
+                    <i data-lucide="message-square-heart" class="h-6 w-6 text-peacock"></i>
+                    <p class="flex-1">Stayed here? Log in to leave a review.</p>
+                    <a href="/login" class="btn btn-primary">Log in</a>
+                </div>
+                <% } %>
+
+                <% if (!listing.reviews.length) { %>
+                <p class="mt-8 text-ink-soft">No reviews yet. Guests who stay here can be the first.</p>
+                <% } else { %>
+                <ul class="mt-8 grid gap-5 sm:grid-cols-2">
+                    <% for (const review of listing.reviews) { %>
+                    <li class="card-surface flex flex-col p-5">
+                        <div class="flex items-center gap-3">
+                            <%- include("../includes/avatar.ejs", { user: review.author, size: "h-10 w-10 text-sm" }) %>
+                            <div class="min-w-0 flex-1">
+                                <p class="truncate font-semibold"><%= review.author ? review.author.username : "Former guest" %></p>
+                                <p class="text-xs text-ink-soft"><%= review.createdAt ? new Date(review.createdAt).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }) : "" %></p>
+                            </div>
+                            <p class="flex gap-0.5" aria-label="Rated <%= review.rating %> out of 5">
+                                <% for (let i = 1; i <= 5; i++) { %>
+                                <svg viewBox="0 0 24 24" class="h-4 w-4 <%= i <= review.rating ? 'fill-marigold' : 'fill-mist' %>" aria-hidden="true"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6L2.5 9.4l6.6-.8z"/></svg>
+                                <% } %>
+                            </p>
+                        </div>
+                        <p class="mt-3 flex-1 whitespace-pre-line leading-relaxed text-ink-soft"><%= review.comment %></p>
+                        <% if (currUser && review.author && review.author._id.equals(currUser._id)) { %>
+                        <form class="mt-3" method="POST" action="/listings/<%= listing._id %>/reviews/<%= review._id %>?_method=DELETE" data-confirm="Delete your review?" data-confirm-body="Your rating and comment will be removed from this listing.">
+                            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                            <button class="icon-trigger inline-flex items-center gap-1.5 text-sm font-semibold text-rose hover:underline"><i data-lucide="trash-2" class="ai-wiggle h-3.5 w-3.5"></i>Delete review</button>
+                        </form>
+                        <% } %>
+                    </li>
+                    <% } %>
+                </ul>
+                <% } %>
+            </section>
+        </div>
+
+        <aside class="lg:sticky lg:top-24 lg:self-start">
+            <div class="card-surface p-6 shadow-[0_24px_60px_-30px_rgb(20_35_43/0.3)]">
+                <p class="font-display text-3xl font-bold">&#8377;<%= fmt(price) %> <span class="font-sans text-base font-normal text-ink-soft">night</span></p>
+                <dl class="mt-5 space-y-2.5 border-t border-mist pt-5 text-[0.95rem]">
+                    <div class="flex justify-between"><dt class="text-ink-soft">Nightly rate</dt><dd>&#8377;<%= fmt(price) %></dd></div>
+                    <div class="flex justify-between"><dt class="text-ink-soft">GST (18%)</dt><dd>&#8377;<%= fmt(gst) %></dd></div>
+                    <div class="flex justify-between border-t border-mist pt-3 font-semibold"><dt>Total per night</dt><dd>&#8377;<%= fmt(price + gst) %></dd></div>
+                </dl>
+                <div class="mt-5 flex items-start gap-3 rounded-2xl bg-paper p-4 text-sm text-ink-soft">
+                    <i data-lucide="map" class="mt-0.5 h-4 w-4 shrink-0 text-peacock"></i>
+                    <p><%= listing.location %>, <%= listing.country %></p>
+                </div>
+            </div>
+        </aside>
     </div>
-    <button class=" btn btn-outline-dark">Submit</button>
-  </form>
-  <hr>
-  <% } %>
-
-  <p><b>All Reviews</b></p>
-  <div class="row">
-  <% for (review of listing.reviews) { %>
-    <div class="card col-5 ms-3 mb-3">
-      <div class="card-body">
-        <h5 class="card-title">@<%= review.author.username %></h5>
-        <p class="starability-result card-text" data-rating="<%= review.rating %>"></p>
-        <p class="card-text"> <%= review.comment %></p>
-      </div>
-      <form class=" mt-2 mb-3" method="POST" action="/listings/<%= listing._id %>/reviews/<%= review._id %>?_method=DELETE">
-        <button class="btn btn-sm btn-dark">Delete</button>
-      </form>
-    </div>
-    <% } %>
-  </div>
-</div>
-</div>
+</article>

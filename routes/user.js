@@ -1,28 +1,50 @@
 const express = require("express");
 const router = express.Router();
-const User = require("../models/user.js");
-const wrapAsync = require("../utils/wrapAsync");
 const passport = require("passport");
-const { saveRedirectUrl } = require("../middleware.js");
-
+const wrapAsync = require("../utils/wrapAsync");
+const limits = require("../utils/rateLimits.js");
+const csrfProtection = require("../utils/csrf.js");
+const { upload } = require("../cloudConfig.js");
+const { saveRedirectUrl, isLoggedIn, isLoggedOut } = require("../middleware.js");
 const userController = require("../controllers/users.js");
 
-// router.route("/signup")
-// .get("/signup", userController.renderSignupForm)
-// .post("/signup", wrapAsync(userController.signup));
+router
+    .route("/signup")
+    .get(isLoggedOut, userController.renderSignupForm)
+    .post(isLoggedOut, limits.signup, wrapAsync(userController.signup));
 
-// router.route("/login")
-// .get("/login", userController.renderLoginForm)
-// .post("/login", saveRedirectUrl, passport.authenticate("local", { failureRedirect:"/login", failureFlash: true }), userController.Login);
+router
+    .route("/login")
+    .get(isLoggedOut, userController.renderLoginForm)
+    .post(
+        isLoggedOut,
+        limits.login,
+        saveRedirectUrl,
+        passport.authenticate("local", { failureRedirect: "/login", failureFlash: true }),
+        userController.login
+    );
 
-router.get("/signup", userController.renderSignupForm);
+router.post("/logout", userController.logout);
 
-router.post("/signup", wrapAsync(userController.signup));
+router
+    .route("/forgot-password")
+    .get(userController.renderForgotForm)
+    .post(limits.forgot, wrapAsync(userController.forgotPassword));
+router.get("/forgot-password/sent", userController.renderForgotSent);
 
-router.get("/login", userController.renderLoginForm);
+router
+    .route("/reset-password/:token")
+    .get(wrapAsync(userController.renderResetForm))
+    .post(limits.reset, wrapAsync(userController.resetPassword));
 
-router.post("/login", saveRedirectUrl, passport.authenticate("local", { failureRedirect:"/login", failureFlash: true }), userController.Login);
-
-router.get("/logout", userController.Logout)
+router.get("/profile", isLoggedIn, wrapAsync(userController.renderProfile));
+router
+    .route("/profile/avatar")
+    // Multipart: CSRF token travels in the query string and is checked by the app-level
+    // middleware before multer reads the file.
+    .post(isLoggedIn, limits.account, upload.single("avatar"), wrapAsync(userController.updateAvatar))
+    .delete(isLoggedIn, limits.account, wrapAsync(userController.removeAvatar));
+router.put("/profile/email", isLoggedIn, limits.account, wrapAsync(userController.updateEmail));
+router.put("/profile/password", isLoggedIn, limits.account, wrapAsync(userController.updatePassword));
 
 module.exports = router;

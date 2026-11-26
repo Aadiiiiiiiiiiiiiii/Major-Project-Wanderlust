@@ -1,50 +1,8 @@
 <% layout("/layouts/boilerplate") -%>
-
-<div class="row mt-3">
-    <div class="col-8 offset-2" >
-        <br><br>
-<h3>Create a new listing</h3>
-<form method="POST" action="/listings" novalidate class="needs-validation" enctype="multipart/form-data">
-    <div class="mb-3">
-        <label for="title" class="form-label">Title</label>
-        <input type="text" name="listing[title]" placeholder="Add a catchy title" class="form-control" required>
-        <div class="valid-feedback">Title looks Good</div>
+<section class="mx-auto max-w-6xl px-4 pt-10 sm:px-6 lg:px-8">
+    <h1 class="text-[clamp(2rem,4.5vw,3rem)] font-extrabold">List your place</h1>
+    <p class="mt-2 max-w-xl text-lg text-ink-soft">Tell guests what it's like to stay. You can edit everything later.</p>
+    <div class="mt-8">
+        <%- include("_form.ejs", { action: `/listings?_csrf=${csrfToken}`, isEdit: false, listing: {}, originalImageUrl: "", submitLabel: "Publish listing" }) %>
     </div>
-    
-    <div  class="mb-3">
-        <label for="description" class="form-label">Description</label>
-        <textarea name="listing[description]" class="form-control" required></textarea>   
-        <div class="invalid-feedback">Please enter a short description</div>
-    </div>
-
-    <div  class="mb-3">
-        <label for="image" class="form-label">Upload Listing Image</label>
-        <input type="file" name="listing[image]" accept=".png,.jpg,.jpeg,image/png,image/jpeg" class="form-control" required>   
-    </div>
-
-<div class="row">
-    <div  class="mb-3 col-md-4" >
-        <label for="price" class="form-label">Price</label>
-        <input type="number" name="listing[price]" placeholder="Enter price" class="form-control" required>
-        <div class="invalid-feedback">Price should be valid</div>
-    </div>
-
-    <div  class="mb-3 col-md-8">
-        <label for="country" class="form-label">Country</label>
-        <input type="text" name="listing[country]" placeholder="Enter country" class="form-control" required>    
-        <div class="invalid-feedback">Country should be valid</div>
-    </div>
-</div>
-    <div  class="mb-3">
-        <label for="location" class="form-label">Location</label>
-        <input type="text" name="listing[location]" placeholder="Enter Location" class="form-control" required>
-        <div class="invalid-feedback">Location should be valid</div>
-    </div>
-
-    <br><br>
-    <button class=" btn btn-dark add-btn mt-3">Add</button>
-    <br><br>
-
-</form>
-</div>
-</div>
+</section>
