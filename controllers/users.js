@@ -90,7 +90,7 @@ module.exports.renderLoginForm = (req, res) => {
 module.exports.login = (req, res) => {
     if (req.user.weakPassword) {
         req.flash("error", "Your password doesn't meet our new security rules. Please choose a stronger one below.");
-        return res.redirect("/profile#password");
+        return res.redirect("/profile#security");
     }
     req.flash("success", `Welcome back, ${req.user.username}.`);
     res.redirect(res.locals.redirectUrl || "/listings");
@@ -196,7 +196,7 @@ module.exports.renderProfile = async (req, res) => {
         Listing.find({ owner: req.user._id }).select("title price location country image").sort({ _id: -1 }).lean(),
         Review.countDocuments({ author: req.user._id }),
     ]);
-    res.render("users/profile.ejs", { title: "Your profile", listings, reviewCount, mailConfigured: mailer.isConfigured() });
+    res.render("users/profile.ejs", { title: "Account settings", listings, reviewCount, mailConfigured: mailer.isConfigured() });
 };
 
 module.exports.updateAvatar = async (req, res) => {
@@ -267,24 +267,24 @@ module.exports.updateEmail = async (req, res) => {
 
 module.exports.updatePassword = async (req, res) => {
     const { error, value } = passwordUpdateSchema.validate(req.body, { stripUnknown: true });
-    if (error) return backWithError(req, res, "/profile#password", joiMessage(error));
+    if (error) return backWithError(req, res, "/profile#security", joiMessage(error));
 
     const user = await loadWithSecrets(req.user._id);
     const problem = await checkCurrentPassword(user, value.currentPassword);
-    if (problem) return backWithError(req, res, "/profile#password", problem);
+    if (problem) return backWithError(req, res, "/profile#security", problem);
 
     if (value.newPassword !== value.confirmPassword) {
         await user.save();
-        return backWithError(req, res, "/profile#password", "The two new passwords don't match.");
+        return backWithError(req, res, "/profile#security", "The two new passwords don't match.");
     }
     if (value.newPassword === value.currentPassword) {
         await user.save();
-        return backWithError(req, res, "/profile#password", "Your new password must be different from the current one.");
+        return backWithError(req, res, "/profile#security", "Your new password must be different from the current one.");
     }
     const problems = checkPasswordStrength(value.newPassword, { username: user.username, email: user.email });
     if (problems.length) {
         await user.save();
-        return backWithError(req, res, "/profile#password", problems.join(" "));
+        return backWithError(req, res, "/profile#security", problems.join(" "));
     }
 
     await user.setPassword(value.newPassword);
@@ -292,5 +292,5 @@ module.exports.updatePassword = async (req, res) => {
     await loginAsync(req, user); // refresh this session with the new token version
     notify(mailer.sendSecurityNotice({ to: user.email, username: user.username, change: "password" }));
     req.flash("success", "Password updated. Other devices have been signed out.");
-    res.redirect("/profile#password");
+    res.redirect("/profile#security");
 };

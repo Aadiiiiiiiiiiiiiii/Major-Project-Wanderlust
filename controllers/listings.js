@@ -9,41 +9,101 @@ function escapeRegex(str) {
     return str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 
+const SORTS = {
+    newest: { label: "Newest", spec: { _id: -1 } },
+    price_asc: { label: "Price: low to high", spec: { price: 1, _id: -1 } },
+    price_desc: { label: "Price: high to low", spec: { price: -1, _id: -1 } },
+    rating: { label: "Top rated", spec: { avgRating: -1, reviewCount: -1, _id: -1 } },
+};
+module.exports.SORTS = SORTS;
+
+function priceParam(v) {
+    const n = parseInt(v, 10);
+    return Number.isFinite(n) && n >= 0 && n <= 10000000 ? n : null;
+}
+
+const RATINGS = [3, 4, 4.5];
+module.exports.RATINGS = RATINGS;
+
 module.exports.index = async (req, res) => {
     const q = typeof req.query.q === "string" ? req.query.q.trim().slice(0, 80) : "";
     const category = CATEGORIES.includes(req.query.category) ? req.query.category : "";
+    const sort = SORTS[req.query.sort] ? req.query.sort : "newest";
+    const minRating = RATINGS.includes(Number(req.query.minRating)) ? Number(req.query.minRating) : null;
+    let minPrice = priceParam(req.query.minPrice);
+    let maxPrice = priceParam(req.query.maxPrice);
+    if (minPrice !== null && maxPrice !== null && minPrice > maxPrice) [minPrice, maxPrice] = [maxPrice, minPrice];
     const page = Math.max(1, Math.min(500, parseInt(req.query.page, 10) || 1));
 
+    // Everything except category, so the sidebar can show a count per category.
     const filter = {};
     if (q) {
         const rx = new RegExp(escapeRegex(q), "i");
         filter.$or = [{ title: rx }, { location: rx }, { country: rx }];
     }
-    if (category) filter.category = category;
+    if (minPrice !== null || maxPrice !== null) {
+        filter.price = {};
+        if (minPrice !== null) filter.price.$gte = minPrice;
+        if (maxPrice !== null) filter.price.$lte = maxPrice;
+    }
+    const inCategory = category ? [{ $match: { category } }] : [];
 
-    const [allListings, total] = await Promise.all([
-        Listing.find(filter)
-            .select("title price location country image category")
-            .sort({ _id: -1 })
-            .skip((page - 1) * PAGE_SIZE)
-            .limit(PAGE_SIZE)
-            .lean(),
-        Listing.countDocuments(filter),
+    const [result] = await Listing.aggregate([
+        { $match: filter },
+        { $lookup: { from: "reviews", localField: "reviews", foreignField: "_id", as: "_r" } },
+        {
+            $project: {
+                title: 1, price: 1, location: 1, country: 1, image: 1, category: 1,
+                avgRating: { $avg: "$_r.rating" },
+                reviewCount: { $size: "$_r" },
+            },
+        },
+        ...(minRating !== null ? [{ $match: { avgRating: { $gte: minRating } } }] : []),
+        {
+            $facet: {
+                counts: [{ $group: { _id: "$category", n: { $sum: 1 } } }],
+                total: [...inCategory, { $count: "n" }],
+                results: [...inCategory, { $sort: SORTS[sort].spec }, { $skip: (page - 1) * PAGE_SIZE }, { $limit: PAGE_SIZE }],
+            },
+        },
     ]);
+    const allListings = result.results;
+    const total = result.total.length ? result.total[0].n : 0;
+    const categoryCounts = Object.fromEntries(result.counts.map((c) => [c._id || "", c.n]));
+    const allCount = result.counts.reduce((a, c) => a + c.n, 0);
+
+    const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+    if (page > totalPages) {
+        const params = new URLSearchParams();
+        for (const [k, v] of Object.entries({ q, category, sort: sort === "newest" ? "" : sort, minPrice, maxPrice, minRating })) {
+            if (v !== "" && v !== null) params.set(k, v);
+        }
+        if (totalPages > 1) params.set("page", totalPages);
+        const str = params.toString();
+        return res.redirect("/listings" + (str ? "?" + str : ""));
+    }
 
     res.render("listings/index.ejs", {
         allListings,
         q,
         category,
+        sort,
+        sorts: SORTS,
+        ratings: RATINGS,
+        minRating,
+        minPrice,
+        maxPrice,
         page,
-        totalPages: Math.max(1, Math.ceil(total / PAGE_SIZE)),
+        totalPages,
         total,
-        title: q ? `Stays matching “${q}”` : "Find your next stay",
+        categoryCounts,
+        allCount,
+        title: q ? `Stays matching “${q}”` : "Stays",
     });
 };
 
 module.exports.renderNewForm = (req, res) => {
-    res.render("listings/new.ejs", { title: "List your place", categories: CATEGORIES });
+    res.render("listings/new.ejs", { title: "Create a listing", categories: CATEGORIES });
 };
 
 module.exports.showListing = async (req, res) => {
@@ -57,7 +117,9 @@ module.exports.showListing = async (req, res) => {
     }
     const ratings = listing.reviews.map((r) => r.rating).filter(Boolean);
     const avgRating = ratings.length ? ratings.reduce((a, b) => a + b, 0) / ratings.length : null;
-    res.render("listings/show.ejs", { listing, avgRating, title: listing.title });
+    // Count of reviews per star value, 5 down to 1, for the rating breakdown.
+    const distribution = [5, 4, 3, 2, 1].map((star) => ({ star, count: ratings.filter((r) => r === star).length }));
+    res.render("listings/show.ejs", { listing, avgRating, distribution, title: listing.title });
 };
 
 module.exports.createListing = async (req, res) => {

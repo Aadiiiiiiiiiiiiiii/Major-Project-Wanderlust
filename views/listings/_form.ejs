@@ -1,66 +1,96 @@
 <%
-// Shared by new.ejs and edit.ejs. Expects: action, isEdit, listing (or {}), originalImageUrl, submitLabel
+// Shared by new.ejs and edit.ejs. Expects: action, isEdit, listing, originalImageUrl, submitLabel
 const v = listing || {};
 %>
-<form method="POST" action="<%= action %>" enctype="multipart/form-data" class="needs-validation grid gap-8 lg:grid-cols-[1fr_20rem]" novalidate data-loading-form>
-    <div class="card-surface space-y-6 p-6 sm:p-8">
-        <div>
-            <label for="title" class="field-label">Title</label>
-            <input id="title" type="text" name="listing[title]" value="<%= v.title || '' %>" maxlength="100" placeholder="Sunlit loft near Fort Kochi" class="field" required>
-            <p class="invalid-msg">Give your place a title.</p>
-        </div>
-
-        <div>
-            <label for="description" class="field-label">Description</label>
-            <textarea id="description" name="listing[description]" rows="6" maxlength="2000" class="field resize-y" placeholder="What makes it special? Mention the space, the view, and what's nearby." required><%= v.description || '' %></textarea>
-            <p class="invalid-msg">Describe your place in a sentence or two.</p>
-        </div>
-
-        <div class="grid gap-6 sm:grid-cols-2">
-            <div>
-                <label for="location" class="field-label">City or area</label>
-                <input id="location" type="text" name="listing[location]" value="<%= v.location || '' %>" maxlength="100" placeholder="Fort Kochi" class="field" required>
-                <p class="invalid-msg">Add the city or area.</p>
+<form method="POST" action="<%= action %>" enctype="multipart/form-data" class="needs-validation grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]" novalidate data-loading-form>
+    <div class="space-y-6">
+        <section class="panel" aria-labelledby="sec-basics">
+            <div class="panel-header">
+                <h2 id="sec-basics" class="panel-title">Basics</h2>
+                <p class="panel-desc">The title and description guests see first.</p>
             </div>
-            <div>
-                <label for="country" class="field-label">Country</label>
-                <input id="country" type="text" name="listing[country]" value="<%= v.country || '' %>" maxlength="60" placeholder="India" class="field" required>
-                <p class="invalid-msg">Add the country.</p>
+            <div class="panel-body space-y-5">
+                <div>
+                    <label for="title" class="field-label">Title</label>
+                    <input id="title" type="text" name="listing[title]" value="<%= v.title || '' %>" maxlength="100" placeholder="e.g. Sea-view apartment in Fort Kochi" class="field" required>
+                    <p class="invalid-msg">Enter a title.</p>
+                </div>
+                <div class="field-group">
+                    <label for="description" class="field-label">Description</label>
+                    <textarea id="description" name="listing[description]" rows="6" maxlength="2000" class="field resize-y" placeholder="Describe the space, amenities and neighbourhood." required data-counter><%= v.description || '' %></textarea>
+                    <div class="mt-1.5 flex justify-between gap-4">
+                        <p class="invalid-msg mt-0">Enter a description.</p>
+                        <p class="ml-auto text-[13px] text-ink-4 tnum" data-counter-for="description">0 / 2000</p>
+                    </div>
+                </div>
             </div>
-        </div>
+        </section>
 
-        <div class="sm:max-w-xs">
-            <label for="price" class="field-label">Price per night</label>
-            <div class="field-wrap relative">
-                <span class="pointer-events-none absolute inset-y-0 left-4 flex items-center font-semibold text-ink-soft">&#8377;</span>
-                <input id="price" type="number" name="listing[price]" value="<%= v.price ?? '' %>" min="0" max="10000000" step="1" placeholder="2500" class="field pl-9" required>
+        <section class="panel" aria-labelledby="sec-location">
+            <div class="panel-header">
+                <h2 id="sec-location" class="panel-title">Location and price</h2>
+                <p class="panel-desc">Prices are per night in INR. 18% GST is added at checkout.</p>
             </div>
-            <p class="invalid-msg">Enter a price of 0 or more.</p>
-            <p class="field-hint">Guests see 18% GST added on top.</p>
-        </div>
+            <div class="panel-body grid gap-5 sm:grid-cols-3">
+                <div>
+                    <label for="location" class="field-label">City or area</label>
+                    <input id="location" type="text" name="listing[location]" value="<%= v.location || '' %>" maxlength="100" placeholder="Fort Kochi" class="field" required>
+                    <p class="invalid-msg">Enter a city or area.</p>
+                </div>
+                <div>
+                    <label for="country" class="field-label">Country</label>
+                    <input id="country" type="text" name="listing[country]" value="<%= v.country || '' %>" maxlength="60" placeholder="India" class="field" required>
+                    <p class="invalid-msg">Enter a country.</p>
+                </div>
+                <div>
+                    <label for="price" class="field-label">Nightly price</label>
+                    <div class="field-wrap relative">
+                        <span class="pointer-events-none absolute inset-y-0 left-3 flex items-center text-ink-3">₹</span>
+                        <input id="price" type="number" name="listing[price]" value="<%= v.price ?? '' %>" min="0" max="10000000" step="1" inputmode="numeric" placeholder="2500" class="field pl-7 tnum" required>
+                    </div>
+                    <p class="invalid-msg">Enter a price of 0 or more.</p>
+                </div>
+            </div>
+        </section>
 
-        <%- include("../includes/categories.ejs", { mode: "picker", selected: v.category || "", q: "", category: "" }) %>
+        <section class="panel" aria-labelledby="sec-category">
+            <div class="panel-header">
+                <h2 id="sec-category" class="panel-title">Category</h2>
+                <p class="panel-desc">Optional. Helps guests filter for your type of stay.</p>
+            </div>
+            <div class="panel-body">
+                <%- include("../includes/categories.ejs", { mode: "picker", selected: v.category || "" }) %>
+            </div>
+        </section>
     </div>
 
-    <div class="space-y-4 lg:sticky lg:top-24 lg:self-start">
-        <div class="card-surface p-5">
-            <p class="field-label"><%= isEdit ? "Photo" : "Cover photo" %></p>
-            <label class="icon-trigger group relative block cursor-pointer overflow-hidden rounded-2xl border-2 border-dashed border-mist bg-paper transition hover:border-peacock focus-within:border-peacock" data-dropzone>
-                <input type="file" name="listing[image]" accept="image/png,image/jpeg,image/webp" class="sr-only" <%= isEdit ? "" : "required" %> data-image-input>
-                <img src="<%= originalImageUrl || '' %>" alt="" class="<%= originalImageUrl ? '' : 'is-hidden' %> aspect-[4/3] w-full object-cover" data-image-preview>
-                <div class="<%= originalImageUrl ? 'is-hidden' : '' %> flex aspect-[4/3] flex-col items-center justify-center gap-2 p-4 text-center" data-image-empty>
-                    <span class="grid h-12 w-12 place-items-center rounded-full bg-white text-peacock shadow-sm"><i data-lucide="image-plus" class="ai-pop h-6 w-6"></i></span>
-                    <span class="text-sm font-semibold">Choose a photo</span>
-                    <span class="text-xs text-ink-soft">PNG, JPG or WebP, up to 5 MB</span>
-                </div>
-                <span class="absolute bottom-3 right-3 <%= originalImageUrl ? '' : 'is-hidden' %> rounded-full bg-white/95 px-3 py-1.5 text-xs font-semibold shadow" data-image-change>Change photo</span>
-            </label>
-            <p class="mt-2 text-xs text-ink-soft" data-image-name></p>
-            <p class="invalid-msg">Add a photo of your place.</p>
-        </div>
-        <button class="icon-trigger btn btn-primary w-full py-3.5 text-base">
-            <i data-lucide="<%= isEdit ? 'save' : 'house-plus' %>" class="ai-rise h-5 w-5"></i><%= submitLabel %>
-        </button>
-        <a href="<%= isEdit ? `/listings/${v._id}` : '/listings' %>" class="btn btn-ghost w-full">Cancel</a>
+    <div class="space-y-6 lg:sticky lg:top-24 lg:self-start">
+        <section class="panel" aria-labelledby="sec-photo">
+            <div class="panel-header">
+                <h2 id="sec-photo" class="panel-title">Photo</h2>
+                <p class="panel-desc">PNG, JPG or WebP, up to 5 MB.</p>
+            </div>
+            <div class="panel-body">
+                <label class="relative block cursor-pointer overflow-hidden rounded-[var(--radius-control)] border border-dashed border-line-strong bg-canvas transition-colors hover:border-ink-4 focus-within:border-brand" data-dropzone>
+                    <input type="file" name="listing[image]" accept="image/png,image/jpeg,image/webp" class="sr-only" <%= isEdit ? "" : "required" %> data-image-input>
+                    <img src="<%= originalImageUrl || '' %>" alt="" class="<%= originalImageUrl ? '' : 'is-hidden' %> aspect-[4/3] w-full object-cover" data-image-preview>
+                    <div class="<%= originalImageUrl ? 'is-hidden' : '' %> flex aspect-[4/3] flex-col items-center justify-center gap-2.5 p-4 text-center" data-image-empty>
+                        <span class="grid h-9 w-9 place-items-center rounded-full border border-line bg-surface text-ink-3"><i data-lucide="upload-cloud" class="h-4 w-4"></i></span>
+                        <span class="text-[13px]"><span class="font-medium text-brand">Click to upload</span> <span class="text-ink-3">or drag and drop</span></span>
+                    </div>
+                    <span class="<%= originalImageUrl ? '' : 'is-hidden' %> absolute bottom-2.5 right-2.5 rounded-md border border-line bg-surface px-2 py-1 text-xs font-medium" data-image-change>Replace</span>
+                </label>
+                <p class="mt-2 truncate text-[13px] text-ink-3" data-image-name></p>
+                <p class="invalid-msg">Upload a photo of your place.</p>
+            </div>
+        </section>
+
+        <section class="panel" aria-label="Publish">
+            <div class="panel-body space-y-3">
+                <p class="text-[13px] text-ink-3"><%= isEdit ? "Changes are visible to guests as soon as you save." : "Your listing goes live as soon as you publish it. You can edit it at any time." %></p>
+                <button class="btn btn-primary w-full"><%= submitLabel %></button>
+                <a href="<%= isEdit ? `/listings/${v._id}` : '/listings' %>" class="btn btn-secondary w-full">Cancel</a>
+            </div>
+        </section>
     </div>
 </form>

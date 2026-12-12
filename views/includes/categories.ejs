@@ -1,57 +1,44 @@
 <%
-// Each category has its own icon and its own hover motion.
 const CATEGORY_META = [
-    { key: "trending", label: "Trending", icon: "flame", anim: "ai-flicker" },
-    { key: "rooms", label: "Rooms", icon: "bed-double", anim: "ai-rise" },
-    { key: "iconic-cities", label: "Iconic cities", icon: "building-2", anim: "ai-rise" },
-    { key: "mountains", label: "Mountains", icon: "mountain-snow", anim: "ai-draw" },
-    { key: "castles", label: "Castles", icon: "castle", anim: "ai-pop" },
-    { key: "pools", label: "Amazing pools", icon: "waves", anim: "ai-swim" },
-    { key: "camping", label: "Camping", icon: "tent", anim: "ai-wiggle" },
-    { key: "farms", label: "Farms", icon: "tractor", anim: "ai-nudge" },
-    { key: "arctic", label: "Arctic", icon: "snowflake", anim: "ai-spin" },
-    { key: "domes", label: "Domes", icon: "landmark", anim: "ai-draw" },
-    { key: "boats", label: "Boats", icon: "sailboat", anim: "ai-bob" },
+    { key: "trending", label: "Trending", icon: "trending-up" },
+    { key: "rooms", label: "Rooms", icon: "bed-double" },
+    { key: "iconic-cities", label: "Iconic cities", icon: "building-2" },
+    { key: "mountains", label: "Mountains", icon: "mountain" },
+    { key: "castles", label: "Castles", icon: "castle" },
+    { key: "pools", label: "Pools", icon: "waves" },
+    { key: "camping", label: "Camping", icon: "tent" },
+    { key: "farms", label: "Farms", icon: "tractor" },
+    { key: "arctic", label: "Arctic", icon: "snowflake" },
+    { key: "domes", label: "Domes", icon: "landmark" },
+    { key: "boats", label: "Boats", icon: "sailboat" },
 ];
 %>
-<% if (mode === "nav") { %>
-<nav class="mask-fade-x -mx-4 overflow-x-auto px-4 scrollbar-none sm:mx-0 sm:px-0" aria-label="Categories">
-    <ul class="flex min-w-max items-end gap-1 sm:gap-3">
-        <li>
-            <a href="/listings<%= q ? `?q=${encodeURIComponent(q)}` : '' %>" class="icon-trigger cat-link" <%- !category ? 'aria-current="page"' : '' %>>
-                <i data-lucide="sparkles" class="ai-pop h-6 w-6"></i>
-                <span class="text-xs font-semibold">All stays</span>
-            </a>
-        </li>
-        <% for (const c of CATEGORY_META) { %>
-        <li>
-            <a href="/listings?category=<%= c.key %><%= q ? `&q=${encodeURIComponent(q)}` : '' %>" class="icon-trigger cat-link" <%- category === c.key ? 'aria-current="page"' : '' %>>
-                <i data-lucide="<%= c.icon %>" class="<%= c.anim %> h-6 w-6"></i>
-                <span class="whitespace-nowrap text-xs font-semibold"><%= c.label %></span>
-            </a>
-        </li>
-        <% } %>
-    </ul>
-</nav>
+<% if (mode === "sidebar") { %>
+<ul class="space-y-0.5" aria-label="Categories">
+    <li><a href="<%= href('') %>" class="nav-item" <%- !category ? 'aria-current="page"' : '' %>><i data-lucide="layout-grid" class="h-4 w-4"></i>All stays<span class="nav-count"><%= allCount %></span></a></li>
+    <% for (const c of CATEGORY_META) { const n = counts[c.key] || 0; %>
+    <li>
+        <a href="<%= href(c.key) %>" class="nav-item <%= n || category === c.key ? '' : 'text-ink-4' %>" <%- category === c.key ? 'aria-current="page"' : '' %>>
+            <i data-lucide="<%= c.icon %>" class="h-4 w-4"></i><%= c.label %><span class="nav-count"><%= n %></span>
+        </a>
+    </li>
+    <% } %>
+</ul>
 <% } else { %>
-<fieldset>
-    <legend class="field-label">Category <span class="font-normal text-ink-soft">(optional)</span></legend>
-    <p class="field-hint mt-0 mb-3">Helps guests find your place when they browse by type.</p>
-    <div class="flex flex-wrap gap-2">
-        <label class="icon-trigger cursor-pointer">
-            <input type="radio" name="listing[category]" value="" class="peer sr-only" <%= !selected ? "checked" : "" %>>
-            <span class="flex items-center gap-2 rounded-full border border-mist bg-white px-3.5 py-2 text-sm font-medium transition peer-checked:border-peacock peer-checked:bg-peacock-tint peer-checked:text-peacock peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-peacock">
-                <i data-lucide="circle-dashed" class="ai-spin h-4 w-4"></i> None
-            </span>
-        </label>
-        <% for (const c of CATEGORY_META) { %>
-        <label class="icon-trigger cursor-pointer">
-            <input type="radio" name="listing[category]" value="<%= c.key %>" class="peer sr-only" <%= selected === c.key ? "checked" : "" %>>
-            <span class="flex items-center gap-2 rounded-full border border-mist bg-white px-3.5 py-2 text-sm font-medium transition peer-checked:border-peacock peer-checked:bg-peacock-tint peer-checked:text-peacock peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-peacock">
-                <i data-lucide="<%= c.icon %>" class="<%= c.anim %> h-4 w-4"></i> <%= c.label %>
-            </span>
-        </label>
-        <% } %>
-    </div>
-</fieldset>
+<div class="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4">
+    <label class="cursor-pointer">
+        <input type="radio" name="listing[category]" value="" class="peer sr-only" <%= !selected ? "checked" : "" %>>
+        <span class="flex h-10 items-center gap-2.5 rounded-[var(--radius-control)] border border-line-strong bg-surface px-3 text-sm text-ink-2 transition-colors peer-checked:border-brand peer-checked:bg-brand-tint peer-checked:text-brand peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-brand hover:border-ink-4">
+            <i data-lucide="minus" class="h-4 w-4"></i>None
+        </span>
+    </label>
+    <% for (const c of CATEGORY_META) { %>
+    <label class="cursor-pointer">
+        <input type="radio" name="listing[category]" value="<%= c.key %>" class="peer sr-only" <%= selected === c.key ? "checked" : "" %>>
+        <span class="flex h-10 items-center gap-2.5 rounded-[var(--radius-control)] border border-line-strong bg-surface px-3 text-sm text-ink-2 transition-colors peer-checked:border-brand peer-checked:bg-brand-tint peer-checked:text-brand peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-brand hover:border-ink-4">
+            <i data-lucide="<%= c.icon %>" class="h-4 w-4"></i><%= c.label %>
+        </span>
+    </label>
+    <% } %>
+</div>
 <% } %>

@@ -130,12 +130,12 @@ function lastResetLink(username) {
         // Legacy PBKDF2 account → migrates to bcrypt and is told to choose a stronger password
         const legacy = new Client();
         r = await legacy.post("/login", { _csrf: await legacy.csrf(), username: "legacy", password: "1234" });
-        check("Legacy (passport-local-mongoose) password still works", r.location === "/profile#password", `location ${r.location}`);
+        check("Legacy (passport-local-mongoose) password still works", r.location === "/profile#security", `location ${r.location}`);
         r = await legacy.get("/listings");
-        check("Weak-password banner shown after login", r.text.includes("security rules. Update it"));
+        check("Weak-password banner shown after login", r.text.includes("Password update required"));
         const again = new Client();
         r = await again.post("/login", { _csrf: await again.csrf(), username: "legacy", password: "1234" });
-        check("Migrated bcrypt hash verifies on next login", r.location === "/profile#password");
+        check("Migrated bcrypt hash verifies on next login", r.location === "/profile#security");
 
         // Account lockout
         const atk = new Client();
@@ -159,7 +159,7 @@ function lastResetLink(username) {
         r = await c.get("/reset-password/" + "a".repeat(64));
         check("Bogus token rejected", r.location === "/forgot-password");
         r = await c.get(link);
-        check("Valid token opens reset form", r.status === 200 && r.text.includes("Choose a new password"));
+        check("Valid token opens reset form", r.status === 200 && r.text.includes("Set a new password"));
         r = await c.post(link, { _csrf: await c.csrf(link), newPassword: "short", confirmPassword: "short" }, { follow: true });
         check("Reset enforces password policy", r.text.includes("Use at least 10 characters"));
         const NEW = "Monsoon!Trails2027";
@@ -188,7 +188,7 @@ function lastResetLink(username) {
         await other.post("/login", { _csrf: await other.csrf(), username: uname, password: NEW });
         const NEWER = "Highland@Route2028";
         r = await fresh.post("/profile/password?_method=PUT", { _csrf: tok, currentPassword: NEW, newPassword: NEWER, confirmPassword: NEWER });
-        check("Password changed", r.location === "/profile#password");
+        check("Password changed", r.location === "/profile#security");
         r = await fresh.get("/profile");
         check("Current session stays logged in", r.status === 200);
         r = await other.get("/profile");

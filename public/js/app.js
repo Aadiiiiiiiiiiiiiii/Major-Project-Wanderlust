@@ -8,11 +8,7 @@
     /* ---------- Icons ---------- */
     function renderIcons() {
         if (window.lucide) {
-            window.lucide.createIcons({ attrs: { "stroke-width": 1.9 } });
-            // Normalise path lengths so the "draw" animation works on any icon.
-            $$(".ai-draw").forEach((svg) => {
-                svg.querySelectorAll("path,circle,line,polyline,rect,polygon").forEach((el) => el.setAttribute("pathLength", "1"));
-            });
+            window.lucide.createIcons({ attrs: { "stroke-width": 1.75 } });
         }
     }
     renderIcons();
@@ -42,7 +38,7 @@
             panel.classList.toggle("is-hidden", !open);
             button.setAttribute("aria-expanded", String(open));
             chevron?.classList.toggle("rotate-180", open);
-            if (open) panel.animate([{ opacity: 0, transform: "translateY(-6px) scale(.97)" }, { opacity: 1, transform: "none" }], { duration: 180, easing: "cubic-bezier(.22,1,.36,1)" });
+            if (open) panel.animate([{ opacity: 0, transform: "translateY(-4px)" }, { opacity: 1, transform: "none" }], { duration: 120, easing: "cubic-bezier(.2,0,0,1)" });
         };
         button.addEventListener("click", (e) => { e.stopPropagation(); setOpen(panel.classList.contains("is-hidden")); });
         document.addEventListener("click", (e) => { if (!menu.contains(e.target)) setOpen(false); });
@@ -122,11 +118,11 @@
         return { rules, extra, score, ok: met === 6 && extra.length === 0 };
     }
     const LEVELS = [
-        { label: "Use 10 or more characters with a mix of letters, numbers and symbols.", color: "" },
-        { label: "Weak", color: "bg-rose" },
-        { label: "Getting there", color: "bg-marigold" },
-        { label: "Strong", color: "bg-leaf" },
-        { label: "Very strong", color: "bg-leaf" },
+        { label: "Strength", color: "" },
+        { label: "Weak", color: "bg-danger" },
+        { label: "Fair", color: "bg-warning" },
+        { label: "Strong", color: "bg-success" },
+        { label: "Very strong", color: "bg-success" },
     ];
     $$("[data-strength-input]").forEach((input) => {
         const form = input.form;
@@ -137,11 +133,11 @@
             const r = evaluate(input.value, form);
             Object.entries(r.rules).forEach(([key, ok]) => $(`[data-rule="${key}"]`, box)?.classList.toggle("is-met", ok));
             bars.forEach((bar, i) => {
-                bar.classList.remove("bg-rose", "bg-marigold", "bg-leaf");
+                bar.classList.remove("bg-danger", "bg-warning", "bg-success");
                 if (i < r.score && LEVELS[r.score].color) bar.classList.add(LEVELS[r.score].color);
             });
             label.textContent = r.extra.length ? r.extra.join(" ") : LEVELS[r.score].label;
-            label.classList.toggle("text-rose", r.extra.length > 0);
+            label.classList.toggle("text-danger", r.extra.length > 0);
             input.setCustomValidity(input.value && !r.ok ? "Password doesn't meet the rules" : "");
         };
         input.addEventListener("input", update);
@@ -162,8 +158,8 @@
             const match = confirm.value === original.value;
             confirm.setCustomValidity(match ? "" : "Passwords don't match");
             status.classList.remove("hidden"); status.classList.add("flex");
-            status.className = status.className.replace(/text-(leaf|rose)/g, "");
-            status.classList.add(match ? "text-leaf" : "text-rose");
+            status.classList.remove("text-success", "text-danger");
+            status.classList.add(match ? "text-success" : "text-danger");
             status.textContent = match ? "Passwords match" : "Passwords don't match yet";
         };
         confirm.addEventListener("input", update);
@@ -187,7 +183,7 @@
                 if (btn && !btn.disabled) {
                     btn.disabled = true;
                     btn.dataset.label = btn.innerHTML;
-                    btn.innerHTML = '<svg class="spinner h-5 w-5" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-opacity=".25" stroke-width="3"/><path d="M21 12a9 9 0 0 0-9-9" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg><span>Working…</span>';
+                    btn.innerHTML = '<svg class="spinner h-4 w-4" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-opacity=".25" stroke-width="3"/><path d="M21 12a9 9 0 0 0-9-9" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg><span>Please wait…</span>';
                 }
             }
         });
@@ -212,19 +208,19 @@
             if (file.size > MAX_BYTES) {
                 input.value = "";
                 name.textContent = "That photo is over 5 MB. Choose a smaller one.";
-                name.classList.add("text-rose");
+                name.classList.add("text-danger");
                 return;
             }
-            name.classList.remove("text-rose");
+            name.classList.remove("text-danger");
             name.textContent = file.name;
             preview.src = URL.createObjectURL(file);
             preview.classList.remove("is-hidden");
             empty?.classList.add("is-hidden");
             change?.classList.remove("is-hidden");
-            preview.animate([{ opacity: 0, transform: "scale(1.04)" }, { opacity: 1, transform: "none" }], { duration: 350, easing: "ease-out" });
+            preview.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 150 });
         });
-        ["dragenter", "dragover"].forEach((ev) => zone.addEventListener(ev, (e) => { e.preventDefault(); zone.classList.add("border-peacock", "bg-peacock-tint"); }));
-        ["dragleave", "drop"].forEach((ev) => zone.addEventListener(ev, () => zone.classList.remove("border-peacock", "bg-peacock-tint")));
+        ["dragenter", "dragover"].forEach((ev) => zone.addEventListener(ev, (e) => { e.preventDefault(); zone.classList.add("border-brand", "bg-brand-tint"); }));
+        ["dragleave", "drop"].forEach((ev) => zone.addEventListener(ev, () => zone.classList.remove("border-brand", "bg-brand-tint")));
         zone.addEventListener("drop", (e) => {
             e.preventDefault();
             if (e.dataTransfer.files.length) {
@@ -252,9 +248,9 @@
             const img = document.createElement("img");
             img.src = URL.createObjectURL(file);
             img.alt = "";
-            img.className = "h-32 w-32 rounded-full object-cover";
+            img.className = "h-16 w-16 rounded-full object-cover";
             frame.replaceChildren(img);
-            img.animate([{ opacity: 0, transform: "scale(.9) rotate(-6deg)" }, { opacity: 1, transform: "none" }], { duration: 420, easing: "cubic-bezier(.34,1.56,.64,1)" });
+            img.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 150 });
             actions.classList.remove("is-hidden");
         });
         $("[data-avatar-cancel]", avatarForm).addEventListener("click", () => {
@@ -277,7 +273,7 @@
                 $("[data-confirm-body]", dialog).textContent = form.dataset.confirmBody || "This can't be undone.";
                 $("[data-confirm-ok]", dialog).textContent = form.dataset.confirmOk || "Delete";
                 dialog.showModal();
-                dialog.animate([{ opacity: 0, transform: "translateY(10px) scale(.97)" }, { opacity: 1, transform: "none" }], { duration: 220, easing: "cubic-bezier(.22,1,.36,1)" });
+                dialog.animate([{ opacity: 0, transform: "scale(.98)" }, { opacity: 1, transform: "none" }], { duration: 150, easing: "cubic-bezier(.2,0,0,1)" });
             });
         });
         $("[data-confirm-cancel]", dialog).addEventListener("click", () => dialog.close());
@@ -305,7 +301,7 @@
             $$("[data-panel]", tabs).forEach((p) => {
                 const on = p.dataset.panel === name;
                 p.classList.toggle("is-hidden", !on);
-                if (on) p.animate([{ opacity: 0, transform: "translateY(8px)" }, { opacity: 1, transform: "none" }], { duration: 260, easing: "ease-out" });
+                
             });
         };
         $$("[data-tab]", tabs).forEach((t, i, all) => {
@@ -320,6 +316,31 @@
         window.addEventListener("hashchange", () => select(location.hash.slice(1)));
         select(location.hash.slice(1));
     }
+
+    /* ---------- Collapsible panels (mobile filters) ---------- */
+    $$("[data-collapse-toggle]").forEach((btn) => {
+        const target = document.getElementById(btn.dataset.collapseToggle);
+        if (!target) return;
+        btn.addEventListener("click", () => {
+            const open = target.classList.toggle("hidden") === false;
+            btn.setAttribute("aria-expanded", String(open));
+        });
+    });
+
+    /* ---------- Filters: apply sort immediately ---------- */
+    $$("[data-autosubmit]").forEach((el) => el.addEventListener("change", () => el.form && el.form.requestSubmit()));
+
+    /* ---------- Character counters ---------- */
+    $$("[data-counter]").forEach((el) => {
+        const out = document.querySelector('[data-counter-for="' + el.id + '"]');
+        const max = Number(el.getAttribute("maxlength"));
+        const update = () => { if (out) out.textContent = el.value.length.toLocaleString("en-IN") + " / " + max.toLocaleString("en-IN"); };
+        el.addEventListener("input", update);
+        update();
+    });
+
+    /* ---------- Rating breakdown bars (width set here, not inline, for CSP) ---------- */
+    $$("[data-bar-width]").forEach((el) => { el.style.width = Math.max(0, Math.min(100, Number(el.dataset.barWidth))) + "%"; });
 
     /* ---------- Misc ---------- */
     $$("[data-back]").forEach((b) => b.addEventListener("click", () => (history.length > 1 ? history.back() : (location.href = "/listings"))));

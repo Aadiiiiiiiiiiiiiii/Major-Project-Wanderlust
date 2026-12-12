@@ -1,37 +1,24 @@
 <% layout("/layouts/boilerplate") -%>
-<section class="mx-auto grid max-w-6xl gap-8 px-4 py-10 sm:px-6 lg:min-h-[calc(100vh-12rem)] lg:grid-cols-2 lg:px-8">
-    <%- include("../includes/auth-aside.ejs", { heading: "Find a stay. Or host one.", body: "One account lets you review places you've stayed and list your own for travellers." }) %>
+<section class="mx-auto w-full max-w-[28rem] px-4 py-16 sm:py-20">
+    <%- include("../includes/auth-header.ejs", { heading: "Create your account", sub: 'Already have an account? <a href="/login" class="link">Log in</a>' }) %>
 
-    <div class="flex items-center">
-        <div class="mx-auto w-full max-w-md">
-            <h1 class="enter enter-1 text-4xl font-extrabold">Create your account</h1>
-            <p class="enter enter-2 mt-2 text-ink-soft">Already have one? <a href="/login" class="font-semibold text-peacock hover:underline">Log in</a></p>
-
-            <form action="/signup" method="POST" class="needs-validation enter enter-3 mt-8 space-y-5" novalidate data-loading-form>
-                <input type="hidden" name="_csrf" value="<%= csrfToken %>">
-                <div>
-                    <label for="username" class="field-label">Username</label>
-                    <div class="field-wrap relative">
-                        <i data-lucide="at-sign" class="pointer-events-none absolute left-4 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-ink-faint"></i>
-                        <input id="username" type="text" name="username" value="<%= form.username || '' %>" autocomplete="username" minlength="3" maxlength="30" pattern="[a-zA-Z0-9_.\-]+" class="field pl-11" required data-username>
-                    </div>
-                    <p class="invalid-msg">Use 3 to 30 letters, numbers, dots, dashes or underscores.</p>
-                </div>
-                <div>
-                    <label for="email" class="field-label">Email</label>
-                    <div class="field-wrap relative">
-                        <i data-lucide="mail" class="pointer-events-none absolute left-4 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-ink-faint"></i>
-                        <input id="email" type="email" name="email" value="<%= form.email || '' %>" autocomplete="email" maxlength="254" class="field pl-11" required data-email>
-                    </div>
-                    <p class="field-hint">We'll only use this for password resets and account alerts.</p>
-                    <p class="invalid-msg">Enter a valid email address.</p>
-                </div>
-                <%- include("../includes/password-field.ejs", { id: "password", name: "password", label: "Password", autocomplete: "new-password", meter: true, invalid: "Your password needs to meet every rule below." }) %>
-                <%- include("../includes/password-field.ejs", { id: "confirmPassword", name: "confirmPassword", label: "Confirm password", autocomplete: "new-password", matchFor: "password", invalid: "Re-enter your password." }) %>
-                <button class="icon-trigger btn btn-primary w-full py-3.5 text-base">
-                    <i data-lucide="user-plus" class="ai-pop h-5 w-5"></i>Create account
-                </button>
-            </form>
+    <form action="/signup" method="POST" class="needs-validation panel mt-8 space-y-5 p-6 sm:p-8" novalidate data-loading-form>
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <div>
+            <label for="username" class="field-label">Username</label>
+            <input id="username" type="text" name="username" value="<%= form.username || '' %>" autocomplete="username" minlength="3" maxlength="30" pattern="[a-zA-Z0-9_.\-]+" class="field" required data-username>
+            <p class="field-hint">3–30 characters. Letters, numbers, dots, dashes and underscores.</p>
+            <p class="invalid-msg">Enter a valid username.</p>
         </div>
-    </div>
+        <div>
+            <label for="email" class="field-label">Email</label>
+            <input id="email" type="email" name="email" value="<%= form.email || '' %>" autocomplete="email" maxlength="254" class="field" required data-email>
+            <p class="invalid-msg">Enter a valid email address.</p>
+        </div>
+        <%- include("../includes/password-field.ejs", { id: "password", name: "password", label: "Password", autocomplete: "new-password", meter: true, invalid: "Your password must meet every requirement below." }) %>
+        <%- include("../includes/password-field.ejs", { id: "confirmPassword", name: "confirmPassword", label: "Confirm password", autocomplete: "new-password", matchFor: "password", invalid: "Re-enter your password." }) %>
+        <button class="btn btn-primary w-full">Create account</button>
+        <p class="text-center text-[13px] text-ink-3">By creating an account you agree to the <a href="/terms" class="underline underline-offset-2 hover:text-ink">Terms</a> and <a href="/privacy" class="underline underline-offset-2 hover:text-ink">Privacy policy</a>.</p>
+    </form>
+    <%- include("../includes/auth-footer.ejs") %>
 </section>

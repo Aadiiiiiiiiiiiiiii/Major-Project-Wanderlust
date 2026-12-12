@@ -1,0 +1,226 @@
+{
+  "schemaVersion": 1,
+  "targets": {
+    "/listings": {
+      "targetKind": "existing-ui",
+      "projectId": "d864b43e-b3b9-4109-9b67-f680ebf84350",
+      "baselineDraftId": "9b813a10-b0fd-47d3-a2f6-9454dfd757ab",
+      "activeDraftId": "9b813a10-b0fd-47d3-a2f6-9454dfd757ab",
+      "designSystemPath": ".superdesign/design-system.md",
+      "referenceIds": [
+        "public-img-favicon.svg"
+      ],
+      "brandAssets": {
+        "logo": {
+          "assetKey": "public-img-favicon.svg",
+          "url": "https://vgbujcuwptvheqijyjbe.supabase.co/storage/v1/object/public/hmac-uploads/projects/d864b43e-b3b9-4109-9b67-f680ebf84350/brand-assets/public-img-favicon.svg/favicon.svg",
+          "sourcePath": "public/img/favicon.svg"
+        }
+      },
+      "contextFiles": [
+        ".superdesign/design-system.md",
+        "src/styles/input.css",
+        "views/layouts/boilerplate.ejs",
+        "views/includes/navbar.ejs",
+        "views/includes/footer.ejs",
+        "views/includes/logo.ejs",
+        ".superdesign/tmp/sample-data.md",
+        "views/includes/categories.ejs",
+        "views/listings/index.ejs"
+      ],
+      "fingerprints": {
+        ".superdesign/design-system.md": "60410a2de981bf10a4726ad2949d4aa5e78c2df2b7f7c2449cc429afad607047",
+        "src/styles/input.css": "29b7bf2a8ca64813c1aa25602d34a6a14d2d2bac88da179478aadb9ce19cf4bc",
+        "views/layouts/boilerplate.ejs": "a912412c01b3c8baa9052c57fbef4cce5ec2b1b7db8babc05b86339c4f215a8e",
+        "views/includes/navbar.ejs": "0bf1666372f4f36167a5f179043e061669557fabec5521232df2819fa1cde253",
+        "views/includes/footer.ejs": "99e49640fdb6dc5ce89c5829b8cb936d271bde5de302d057d98e295914e236d0",
+        "views/includes/logo.ejs": "5850c891448f5b99bef29d7661992ac784df628f12bbf9853540998eb9acde30",
+        ".superdesign/tmp/sample-data.md": "86ef85579b8eff88752edd6b27d6240ff836567b23ddf35ebfd28f88c0f5e480",
+        "views/includes/categories.ejs": "181a05448d95d01ed4a3cb891249e92e05a027406ce653fc14c2b2d42dc3e676",
+        "views/listings/index.ejs": "e7ae0cdfe2fd393b42ef4819edc7efe3b703f6f259a35f95ea14bfc689cb9b7c"
+      },
+      "components": [
+        {
+          "name": "NavBar",
+          "id": "7862a1bf-46c5-4ebe-9fbd-f7e85ea5c7ca",
+          "sourcePath": "views/includes/navbar.ejs",
+          "logoAssetKey": "public-img-favicon.svg"
+        },
+        {
+          "name": "Footer",
+          "id": "65c6f4c2-16ec-4dc8-927d-498d3bca8b64",
+          "sourcePath": "views/includes/footer.ejs",
+          "logoAssetKey": "public-img-favicon.svg"
+        }
+      ],
+      "drafts": {
+        "9b813a10-b0fd-47d3-a2f6-9454dfd757ab": {
+          "title": "Current — Explore",
+          "visualDirection": "faithful reproduction",
+          "currentVersion": 1
+        },
+        "eba51ecd-8314-4215-8571-79f3a258eaad": {
+          "title": "Explore — Editorial",
+          "visualDirection": "Style A editorial hospitality (Newsreader + Inter, ivory, deep green)",
+          "parentDraftId": "9b813a10-b0fd-47d3-a2f6-9454dfd757ab",
+          "currentVersion": 2
+        },
+        "8d67e484-e63d-4c10-88cd-4fc822d706e3": {
+          "title": "Explore — Enterprise",
+          "visualDirection": "Style B crisp enterprise (Inter, black primary, blue accent, filter sidebar)",
+          "parentDraftId": "9b813a10-b0fd-47d3-a2f6-9454dfd757ab",
+          "currentVersion": 1
+        }
+      },
+      "updatedAt": "2026-12-12T10:55:49.172Z"
+    },
+    "/listings/:id": {
+      "targetKind": "existing-ui",
+      "projectId": "d864b43e-b3b9-4109-9b67-f680ebf84350",
+      "baselineDraftId": "f524035f-ecf6-49aa-8b56-1c0cabb41406",
+      "activeDraftId": "f524035f-ecf6-49aa-8b56-1c0cabb41406",
+      "designSystemPath": ".superdesign/design-system.md",
+      "referenceIds": [
+        "public-img-favicon.svg"
+      ],
+      "brandAssets": {
+        "logo": {
+          "assetKey": "public-img-favicon.svg",
+          "url": "https://vgbujcuwptvheqijyjbe.supabase.co/storage/v1/object/public/hmac-uploads/projects/d864b43e-b3b9-4109-9b67-f680ebf84350/brand-assets/public-img-favicon.svg/favicon.svg",
+          "sourcePath": "public/img/favicon.svg"
+        }
+      },
+      "contextFiles": [
+        ".superdesign/design-system.md",
+        "src/styles/input.css",
+        "views/layouts/boilerplate.ejs",
+        "views/includes/navbar.ejs",
+        "views/includes/footer.ejs",
+        "views/includes/logo.ejs",
+        ".superdesign/tmp/sample-data.md",
+        "views/includes/avatar.ejs",
+        "views/listings/show.ejs"
+      ],
+      "fingerprints": {
+        ".superdesign/design-system.md": "60410a2de981bf10a4726ad2949d4aa5e78c2df2b7f7c2449cc429afad607047",
+        "src/styles/input.css": "29b7bf2a8ca64813c1aa25602d34a6a14d2d2bac88da179478aadb9ce19cf4bc",
+        "views/layouts/boilerplate.ejs": "a912412c01b3c8baa9052c57fbef4cce5ec2b1b7db8babc05b86339c4f215a8e",
+        "views/includes/navbar.ejs": "0bf1666372f4f36167a5f179043e061669557fabec5521232df2819fa1cde253",
+        "views/includes/footer.ejs": "99e49640fdb6dc5ce89c5829b8cb936d271bde5de302d057d98e295914e236d0",
+        "views/includes/logo.ejs": "5850c891448f5b99bef29d7661992ac784df628f12bbf9853540998eb9acde30",
+        ".superdesign/tmp/sample-data.md": "86ef85579b8eff88752edd6b27d6240ff836567b23ddf35ebfd28f88c0f5e480",
+        "views/includes/avatar.ejs": "0bf8c1ea3beac46cefd8ba4692fdcbd74297e0437b1fe47459028cccd9f108bb",
+        "views/listings/show.ejs": "451e1ad77bf37cf75b2616b8f7bbcd6515671e3f4ad1bd257be4307af62b7ba2"
+      },
+      "components": [
+        {
+          "name": "NavBar",
+          "id": "7862a1bf-46c5-4ebe-9fbd-f7e85ea5c7ca",
+          "sourcePath": "views/includes/navbar.ejs",
+          "logoAssetKey": "public-img-favicon.svg"
+        },
+        {
+          "name": "Footer",
+          "id": "65c6f4c2-16ec-4dc8-927d-498d3bca8b64",
+          "sourcePath": "views/includes/footer.ejs",
+          "logoAssetKey": "public-img-favicon.svg"
+        }
+      ],
+      "drafts": {
+        "f524035f-ecf6-49aa-8b56-1c0cabb41406": {
+          "title": "Current — Listing detail",
+          "visualDirection": "faithful reproduction",
+          "currentVersion": 1
+        },
+        "15d9982a-b461-4c17-a9b2-4efc8eb6be33": {
+          "title": "Detail — Editorial",
+          "visualDirection": "Style A editorial hospitality",
+          "parentDraftId": "f524035f-ecf6-49aa-8b56-1c0cabb41406",
+          "currentVersion": 1
+        },
+        "1bd0c3d5-ddc9-447d-af10-5f842eafbae9": {
+          "title": "Detail — Enterprise",
+          "visualDirection": "Style B crisp enterprise",
+          "parentDraftId": "f524035f-ecf6-49aa-8b56-1c0cabb41406",
+          "currentVersion": 1
+        }
+      },
+      "updatedAt": "2026-12-12T10:55:49.176Z"
+    },
+    "/profile": {
+      "targetKind": "existing-ui",
+      "projectId": "d864b43e-b3b9-4109-9b67-f680ebf84350",
+      "baselineDraftId": "8f957b32-b272-46c4-81c7-e89544d7df25",
+      "activeDraftId": "8f957b32-b272-46c4-81c7-e89544d7df25",
+      "designSystemPath": ".superdesign/design-system.md",
+      "referenceIds": [
+        "public-img-favicon.svg"
+      ],
+      "brandAssets": {
+        "logo": {
+          "assetKey": "public-img-favicon.svg",
+          "url": "https://vgbujcuwptvheqijyjbe.supabase.co/storage/v1/object/public/hmac-uploads/projects/d864b43e-b3b9-4109-9b67-f680ebf84350/brand-assets/public-img-favicon.svg/favicon.svg",
+          "sourcePath": "public/img/favicon.svg"
+        }
+      },
+      "contextFiles": [
+        ".superdesign/design-system.md",
+        "src/styles/input.css",
+        "views/layouts/boilerplate.ejs",
+        "views/includes/navbar.ejs",
+        "views/includes/footer.ejs",
+        "views/includes/logo.ejs",
+        ".superdesign/tmp/sample-data.md",
+        "views/includes/avatar.ejs",
+        "views/includes/password-field.ejs",
+        "views/users/profile.ejs"
+      ],
+      "fingerprints": {
+        ".superdesign/design-system.md": "60410a2de981bf10a4726ad2949d4aa5e78c2df2b7f7c2449cc429afad607047",
+        "src/styles/input.css": "29b7bf2a8ca64813c1aa25602d34a6a14d2d2bac88da179478aadb9ce19cf4bc",
+        "views/layouts/boilerplate.ejs": "a912412c01b3c8baa9052c57fbef4cce5ec2b1b7db8babc05b86339c4f215a8e",
+        "views/includes/navbar.ejs": "0bf1666372f4f36167a5f179043e061669557fabec5521232df2819fa1cde253",
+        "views/includes/footer.ejs": "99e49640fdb6dc5ce89c5829b8cb936d271bde5de302d057d98e295914e236d0",
+        "views/includes/logo.ejs": "5850c891448f5b99bef29d7661992ac784df628f12bbf9853540998eb9acde30",
+        ".superdesign/tmp/sample-data.md": "86ef85579b8eff88752edd6b27d6240ff836567b23ddf35ebfd28f88c0f5e480",
+        "views/includes/avatar.ejs": "0bf8c1ea3beac46cefd8ba4692fdcbd74297e0437b1fe47459028cccd9f108bb",
+        "views/includes/password-field.ejs": "53d2befc84f0479f93b9c3e83c3cc2297b5f78dcb3f441244a321d51b670bc10",
+        "views/users/profile.ejs": "0f6524bda60329276002f6bc87fda004efca1d2477ea444f2ee63e685d2d8e17"
+      },
+      "components": [
+        {
+          "name": "NavBar",
+          "id": "7862a1bf-46c5-4ebe-9fbd-f7e85ea5c7ca",
+          "sourcePath": "views/includes/navbar.ejs",
+          "logoAssetKey": "public-img-favicon.svg"
+        },
+        {
+          "name": "Footer",
+          "id": "65c6f4c2-16ec-4dc8-927d-498d3bca8b64",
+          "sourcePath": "views/includes/footer.ejs",
+          "logoAssetKey": "public-img-favicon.svg"
+        }
+      ],
+      "drafts": {
+        "8f957b32-b272-46c4-81c7-e89544d7df25": {
+          "title": "Current — Account settings",
+          "visualDirection": "faithful reproduction",
+          "currentVersion": 1
+        },
+        "92de9262-8185-4e27-83af-68481ec75279": {
+          "title": "Settings — Editorial",
+          "visualDirection": "Style A editorial hospitality",
+          "parentDraftId": "8f957b32-b272-46c4-81c7-e89544d7df25",
+          "currentVersion": 2
+        },
+        "de35b83a-c987-49c4-a358-1cb4f01a1efc": {
+          "title": "Settings — Enterprise",
+          "visualDirection": "Style B crisp enterprise",
+          "parentDraftId": "8f957b32-b272-46c4-81c7-e89544d7df25",
+          "currentVersion": 1
+        }
+      },
+      "updatedAt": "2026-12-12T10:55:49.179Z"
+    }
+  }
+}

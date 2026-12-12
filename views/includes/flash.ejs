@@ -1,21 +1,16 @@
-<div class="pointer-events-none fixed inset-x-0 top-[5.25rem] z-50 flex flex-col items-center gap-2 px-4 sm:items-end sm:px-6" aria-live="polite">
+<div class="pointer-events-none fixed inset-x-0 top-20 z-50 flex flex-col items-center gap-2 px-4 sm:items-end sm:px-6" aria-live="polite">
     <% for (const msg of (success || [])) { %>
-    <div class="toast pointer-events-auto relative w-full max-w-sm overflow-hidden rounded-2xl border border-mist bg-white shadow-xl shadow-ink/10" role="status" data-toast>
-        <div class="flex items-start gap-3 p-4 pr-11">
-            <span class="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-peacock-tint text-peacock"><i data-lucide="circle-check" class="h-[18px] w-[18px]"></i></span>
-            <p class="pt-1 text-sm leading-snug"><%= msg %></p>
-        </div>
-        <button type="button" class="absolute right-2 top-2 grid h-8 w-8 place-items-center rounded-full text-ink-soft hover:bg-paper" aria-label="Dismiss" data-toast-close><i data-lucide="x" class="h-4 w-4"></i></button>
-        <div class="toast-timer h-[3px] bg-peacock"></div>
+    <div class="toast pointer-events-auto flex w-full max-w-sm items-start gap-3 rounded-[var(--radius-card)] border border-line bg-surface p-4 shadow-[var(--shadow-lg)]" role="status" data-toast>
+        <i data-lucide="circle-check" class="mt-0.5 h-5 w-5 shrink-0 text-success"></i>
+        <p class="flex-1 text-sm text-ink-2"><%= msg %></p>
+        <button type="button" class="-m-1 grid h-7 w-7 shrink-0 place-items-center rounded-md text-ink-4 hover:bg-subtle hover:text-ink-2" aria-label="Dismiss" data-toast-close><i data-lucide="x" class="h-4 w-4"></i></button>
     </div>
     <% } %>
     <% for (const msg of (error || [])) { %>
-    <div class="toast pointer-events-auto relative w-full max-w-sm overflow-hidden rounded-2xl border border-rose/30 bg-white shadow-xl shadow-ink/10" role="alert" data-toast data-toast-sticky>
-        <div class="flex items-start gap-3 p-4 pr-11">
-            <span class="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-rose-tint text-rose"><i data-lucide="circle-alert" class="h-[18px] w-[18px]"></i></span>
-            <p class="pt-1 text-sm leading-snug"><%= msg %></p>
-        </div>
-        <button type="button" class="absolute right-2 top-2 grid h-8 w-8 place-items-center rounded-full text-ink-soft hover:bg-paper" aria-label="Dismiss" data-toast-close><i data-lucide="x" class="h-4 w-4"></i></button>
+    <div class="toast pointer-events-auto flex w-full max-w-sm items-start gap-3 rounded-[var(--radius-card)] border border-danger-line bg-surface p-4 shadow-[var(--shadow-lg)]" role="alert" data-toast data-toast-sticky>
+        <i data-lucide="circle-alert" class="mt-0.5 h-5 w-5 shrink-0 text-danger"></i>
+        <p class="flex-1 text-sm text-ink-2"><%= msg %></p>
+        <button type="button" class="-m-1 grid h-7 w-7 shrink-0 place-items-center rounded-md text-ink-4 hover:bg-subtle hover:text-ink-2" aria-label="Dismiss" data-toast-close><i data-lucide="x" class="h-4 w-4"></i></button>
     </div>
     <% } %>
 </div>

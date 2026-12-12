@@ -1,9 +1,9 @@
 <% layout("/layouts/boilerplate") -%>
-<section class="mx-auto max-w-6xl px-4 pt-10 sm:px-6 lg:px-8">
-    <a href="/listings/<%= listing._id %>" class="inline-flex items-center gap-1.5 text-sm font-semibold text-ink-soft hover:text-peacock"><i data-lucide="arrow-left" class="h-4 w-4"></i>Back to listing</a>
-    <h1 class="mt-3 text-[clamp(2rem,4.5vw,3rem)] font-extrabold">Edit listing</h1>
-    <p class="mt-2 max-w-xl text-lg text-ink-soft">Changes go live as soon as you save.</p>
-    <div class="mt-8">
+<section class="mx-auto max-w-7xl px-4 pt-6 sm:px-6 lg:px-8">
+    <nav aria-label="Breadcrumb" class="truncate text-[13px] text-ink-3"><a href="/listings" class="hover:text-ink">Stays</a> <span aria-hidden="true" class="mx-1">/</span> <a href="/listings/<%= listing._id %>" class="hover:text-ink"><%= listing.title %></a> <span aria-hidden="true" class="mx-1">/</span> <span class="text-ink-2">Edit</span></nav>
+    <h1 class="mt-2 text-2xl font-semibold">Edit listing</h1>
+    <p class="mt-1 text-sm text-ink-3">Update details, price or photo for “<%= listing.title %>”.</p>
+    <div class="mt-6">
         <%- include("_form.ejs", { action: `/listings/${listing._id}?_method=PUT&_csrf=${csrfToken}`, isEdit: true, listing, originalImageUrl, submitLabel: "Save changes" }) %>
     </div>
 </section>
